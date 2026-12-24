@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Aurora ink</title>
+<meta name="description" content="A night sky you paint with glowing ink. Touch it and keep swirling.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Aurora ink">
+<meta property="og:description" content="Touch it and keep swirling.">
+<meta property="og:url" content="https://bzti.github.io/aurora-ink/">
+<meta property="og:image" content="https://bzti.github.io/aurora-ink/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.35'%3E%3Cstop offset='0' stop-color='%2349f2c2'/%3E%3Cstop offset='.6' stop-color='%238061ff'/%3E%3Cstop offset='1' stop-color='%23ff52b8'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%2304060e'/%3E%3Ccircle cx='32' cy='32' r='17' fill='url(%23g)'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#04060e">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,400&family=Martian+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Polar night, one dark world. Full-bleed ink; type hangs top-left, controls sit on the bottom edge. */
+  --night:#04060e; --snow:#f3ede2; --mute:rgba(243,237,226,.58); --hair:rgba(243,237,226,.22);
+  --aurora:#49f2c2; --rose:#ff78b0;
+  --display:"Bodoni Moda","Bodoni 72","Didot",Georgia,serif;
+  --label:"Martian Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;background:var(--night);color:var(--snow);
+  font-family:var(--label);font-weight:300;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--aurora);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:absolute;inset:0;touch-action:none;background:
+  radial-gradient(120% 55% at 28% 24%,rgba(73,242,194,.20),transparent 62%),
+  radial-gradient(90% 48% at 80% 32%,rgba(150,110,255,.20),transparent 64%),
+  radial-gradient(80% 40% at 50% 100%,rgba(255,120,176,.10),transparent 60%),
+  var(--night)}
+#ink{position:absolute;inset:0;width:100%;height:100%;display:block}
+#begin{position:absolute;inset:0;width:100%;height:100%;border:0;padding:18vh 24px 0;background:none;cursor:pointer;touch-action:none;
+  display:grid;place-content:center;justify-items:center;gap:16px;transition:opacity .9s ease}
+#begin .ring{width:64px;height:64px;border-radius:50%;border:1px solid var(--hair);display:grid;place-items:center;animation:breathe 3.4s ease-in-out infinite}
+#begin .ring::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--snow)}
+#begin .say{font-family:var(--display);font-style:italic;font-size:clamp(30px,9vw,50px);line-height:1}
+#begin .sub{font-size:10.5px;letter-spacing:.16em;color:var(--mute)}
+#begin:focus-visible{outline-offset:-12px}
+.lit #begin{opacity:0;pointer-events:none}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.22);opacity:1}}
+#plain{display:none;position:absolute;inset:0;margin:0;place-content:center;text-align:center;padding:0 24px;
+  font-family:var(--display);font-style:italic;font-size:clamp(44px,15vw,96px);line-height:1.02;
+  color:var(--snow);text-shadow:0 0 28px rgba(73,242,194,.75),0 0 70px rgba(150,110,255,.6)}
+.flat #plain{display:grid}
+.flat #ink,.flat #begin{display:none}
+</style>
+<main id="stage">
+  <canvas id="ink" role="img" aria-label="A night sky you can paint with glowing ink"></canvas>
+  <p id="plain">merry xmas emily</p>
+  <button id="begin" type="button">
+    <span class="ring" aria-hidden="true"></span>
+    <span class="say">Touch to begin</span>
+    <span class="sub">then keep swirling</span>
+  </button>
+</main>
+
+<style>
+.mast{position:absolute;left:0;top:0;padding:22px 20px;max-width:21rem;pointer-events:none;text-shadow:0 1px 14px rgba(4,6,14,.85)}
+.mast h1{margin:0;font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(38px,11vw,60px);line-height:.92;
+  letter-spacing:-.01em;text-wrap:balance;transition:font-size .9s ease}
+.mast .credit{margin:12px 0 0;font-size:10.5px;line-height:1.6;letter-spacing:.05em;color:var(--mute)}
+.mast .credit b{font-weight:400;color:var(--snow)}
+.lit .mast h1{font-size:26px}
+</style>
+<header class="mast">
+  <h1>Aurora ink</h1>
+  <p class="credit">painted with your fingers · <b>composed by Bz</b></p>
+</header>
+
+<style>
+#hint{position:absolute;left:0;right:0;bottom:86px;margin:0;text-align:center;font-size:10.5px;letter-spacing:.16em;color:var(--mute);
+  opacity:0;transition:opacity 1.2s ease;pointer-events:none;text-shadow:0 1px 10px rgba(4,6,14,.9)}
+.lit #hint{opacity:1}
+.lit.found #hint,.flat #hint{opacity:0}
+.dock{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:16px;
+  padding:16px 20px 20px;pointer-events:none}
+.dock>*{pointer-events:auto}
+.swatches{display:flex;gap:12px}
+.swatch{width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--hair);cursor:pointer;transition:box-shadow .25s ease}
+.swatch[data-palette="aurora"]{background:conic-gradient(from 200deg,#19ff99,#14ccff,#8061ff,#ff52b8,#19ff99)}
+.swatch[data-palette="ember"]{background:conic-gradient(from 200deg,#ff381a,#ff850f,#ffcc47,#f52e61,#ff381a)}
+.swatch[data-palette="mint"]{background:conic-gradient(from 200deg,#ff1a29,#f2f2e6,#14d95c,#f2f2e6,#ff1a29)}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 3px var(--night),0 0 0 4.5px var(--snow)}
+#sound{display:inline-flex;align-items:center;gap:9px;height:40px;padding:0 15px;border-radius:20px;border:1px solid var(--hair);
+  background:rgba(4,6,14,.5);font-size:10.5px;letter-spacing:.1em;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#sound svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#sound[aria-pressed="false"] .waves{display:none}
+#sound[aria-pressed="false"]{color:var(--mute)}
+.flat .dock{display:none}
+</style>
+<p id="hint" aria-hidden="true">keep swirling</p>
+<nav class="dock" aria-label="Colors and sound">
+  <div class="swatches">
+    <button class="swatch" type="button" data-palette="aurora" aria-pressed="true" aria-label="Aurora colors"></button>
+    <button class="swatch" type="button" data-palette="ember" aria-pressed="false" aria-label="Ember colors"></button>
+    <button class="swatch" type="button" data-palette="mint" aria-pressed="false" aria-label="Peppermint colors"></button>
+  </div>
+  <button id="sound" type="button" aria-pressed="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z"/><path class="waves" d="M15.5 9a4.5 4.5 0 010 6M18 6.5a8 8 0 010 11"/></svg>
+    <span id="sound-label">sound on</span>
+  </button>
+</nav>
+
+<script>
+(() => {
+'use strict';
+
+/* ------------------------------------------------------------------
+   Aurora ink. A small fluid solver (Stam's stable fluids, on the GPU)
+   that you paint with a finger. The words below hide in the ink.
+   ------------------------------------------------------------------ */
+
+const MESSAGE = 'merry xmas emily';
+
+const stage = document.getElementById('stage');
+const beginBtn = document.getElementById('begin');
+const soundBtn = document.getElementById('sound');
+const soundLabel = document.getElementById('sound-label');
+const swatches = Array.from(document.querySelectorAll('[data-palette]'));
+const calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+let canvas = document.getElementById('ink');
+
+/* ---------- tuning ---------- */
+const SIM = 128;            // velocity grid, cells along the short side
+let DYE = 512;              // ink grid, cells along the short side
+const SOLVE = 18;           // pressure iterations
+const SWIRL = 24;           // vorticity confinement
+const PUSH = 5200;          // how hard a finger shoves the fluid
+const INK = 0.26;           // how much ink a finger lays down
+const NIB = 0.052;          // brush radius, as a share of the short side
+const VEL_FADE = 0.3, INK_FADE = 0.85, HELD_FADE = 0.35;
+const MEMO_FADE = 0.2;       // how fast the words forget the ink that lit them
+
+/* ---------- colors ---------- */
+const PALETTES = {
+  aurora: [[0.10, 1.00, 0.60], [0.08, 0.80, 1.00], [0.50, 0.38, 1.00], [1.00, 0.32, 0.72]],
+  ember:  [[1.00, 0.22, 0.10], [1.00, 0.52, 0.06], [1.00, 0.80, 0.28], [0.96, 0.18, 0.38]],
+  mint:   [[1.00, 0.10, 0.16], [0.95, 0.95, 0.90], [0.08, 0.85, 0.36], [0.95, 0.95, 0.90]]
+};
+let palette = 'aurora';
+
+function inkColor(phase, gain) {
+  const stops = PALETTES[palette];
+  const t = (((phase % 1) + 1) % 1) * stops.length;
+  const i = Math.floor(t), f = t - i, s = f * f * (3 - 2 * f);
+  const a = stops[i % stops.length], b = stops[(i + 1) % stops.length];
+  return [(a[0] + (b[0] - a[0]) * s) * gain, (a[1] + (b[1] - a[1]) * s) * gain, (a[2] + (b[2] - a[2]) * s) * gain];
+}
+
+/* ---------- shared state ---------- */
+let begun = false;
+let clock = 0;              // seconds of animation time
+let lastTouch = -100;       // clock time of the last finger contact
+let lastMove = -100;        // clock time of the last finger movement
+let travelled = 0;          // total finger travel, in short sides
+let reveal = 0;             // 0..1, how far the hidden words have come up
+const pointers = new Map();
+const strokes = [];         // splats waiting for the next frame
+
+function begin() {
+  if (begun) return;
+  begun = true;
+  document.body.classList.add('lit');
+}
+
+/* ==================================================================
+   Sound: a music box you wind by moving.
+   The figure is Leontovych's "Shchedryk" (first sung in 1916), the tune English
+   speakers know as Carol of the Bells. It plays in time while a
+   finger is moving and rings out when the finger stops.
+   ================================================================== */
+const EIGHTH = 0.168;                                             // one 3/4 bar lasts about a second
+const FIGURE = { 0: 932.33, 2: 880.00, 3: 932.33, 4: 783.99 };    // B flat, A, B flat, G
+const GROUND = [196.00, 174.61, 155.56, 146.83];                  // G, F, E flat, D: one per bar
+
+let audio = null, muted = false;
+let winding = false, stepIx = 0, nextTime = 0, restAt = -100;
+
+function buildAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  const ctx = new AC();
+  const master = ctx.createGain();
+  master.gain.value = 0.9;
+  const squash = ctx.createDynamicsCompressor();
+  squash.threshold.value = -16; squash.ratio.value = 5; squash.attack.value = 0.004; squash.release.value = 0.25;
+  const bus = ctx.createGain();
+  const room = ctx.createConvolver();
+  const len = Math.floor(ctx.sampleRate * 2.4);
+  const tail = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = tail.getChannelData(ch);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+  }
+  room.buffer = tail;
+  const wet = ctx.createGain();
+  wet.gain.value = 0.3;
+  bus.connect(master); bus.connect(room); room.connect(wet); wet.connect(master);
+  master.connect(squash); squash.connect(ctx.destination);
+  return { ctx, bus, master };
+}
+
+/* Browsers only let sound start from a tap, so every tap tries. */
+function wakeAudio() {
+  if (muted) return;
+  try {
+    if (!audio) audio = buildAudio();
+    if (audio && audio.ctx.state !== 'running') {
+      const p = audio.ctx.resume();
+      if (p && p.catch) p.catch(() => {});
+    }
+  } catch (e) { audio = null; }
+}
+['click', 'pointerup', 'touchend', 'keydown'].forEach(type => document.addEventListener(type, wakeAudio, { passive: true }));
+
+function bell(freq, when, level, ring) {
+  const ctx = audio.ctx;
+  const tone = ctx.createOscillator(), shimmer = ctx.createOscillator();
+  const depth = ctx.createGain(), amp = ctx.createGain();
+  tone.frequency.value = freq;
+  shimmer.frequency.value = freq * 3.5;
+  depth.gain.setValueAtTime(freq * 1.5, when);
+  depth.gain.exponentialRampToValueAtTime(freq * 0.04, when + 0.45);
+  amp.gain.setValueAtTime(0.0001, when);
+  amp.gain.exponentialRampToValueAtTime(level, when + 0.006);
+  amp.gain.exponentialRampToValueAtTime(0.0001, when + ring);
+  shimmer.connect(depth); depth.connect(tone.frequency);
+  tone.connect(amp); amp.connect(audio.bus);
+  tone.start(when); shimmer.start(when);
+  tone.stop(when + ring + 0.05); shimmer.stop(when + ring + 0.05);
+}
+
+function ground(freq, when) {
+  const ctx = audio.ctx;
+  const tone = ctx.createOscillator(), soften = ctx.createBiquadFilter(), amp = ctx.createGain();
+  tone.type = 'triangle';
+  tone.frequency.value = freq;
+  soften.type = 'lowpass'; soften.frequency.value = 520;
+  amp.gain.setValueAtTime(0.0001, when);
+  amp.gain.exponentialRampToValueAtTime(0.2, when + 0.04);
+  amp.gain.exponentialRampToValueAtTime(0.0001, when + 2.6);
+  tone.connect(soften); soften.connect(amp); amp.connect(audio.bus);
+  tone.start(when); tone.stop(when + 2.7);
+}
+
+function playStep(i, when) {
+  const s = i % 6, bar = Math.floor(i / 6);
+  const note = FIGURE[s];
+  if (note) bell(note, when, s === 0 ? 0.2 : 0.15, s === 2 || s === 3 ? 0.9 : 1.5);
+  if (s === 0 && bar >= 4) ground(GROUND[bar % 4], when);
+  if (s === 0 && bar >= 8) bell(1174.66, when, 0.055, 2.2);       // a high D that hangs over the bar
+  if (note && bar >= 12) bell(note * 2, when, 0.03, 0.7);         // the figure again, an octave up
+}
+
+function wind() {
+  if (!audio || muted || audio.ctx.state !== 'running') { winding = false; return; }
+  const now = audio.ctx.currentTime;
+  const moving = begun && pointers.size > 0 && clock - lastMove < 0.4;
+  if (!moving) {
+    if (winding) { winding = false; restAt = clock; }
+    return;
+  }
+  if (!winding) {
+    winding = true;
+    if (clock - restAt > 5) stepIx = 0;                           // a long rest starts the tune over
+    nextTime = now + 0.04;
+  }
+  if (nextTime < now) nextTime = now + 0.03;
+  while (nextTime < now + 0.14) {
+    playStep(stepIx, nextTime);
+    nextTime += EIGHTH;
+    stepIx++;
+  }
+}
+
+soundBtn.addEventListener('click', () => {
+  muted = !muted;
+  soundBtn.setAttribute('aria-pressed', String(!muted));
+  soundLabel.textContent = muted ? 'sound off' : 'sound on';
+  if (audio) audio.master.gain.setTargetAtTime(muted ? 0 : 0.9, audio.ctx.currentTime, 0.05);
+});
+
+swatches.forEach(btn => btn.addEventListener('click', () => {
+  palette = btn.dataset.palette;
+  swatches.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+}));
+
+beginBtn.addEventListener('click', begin);
+
+/* ==================================================================
+   WebGL
+   ================================================================== */
+function openGL(target, allow2) {
+  const opts = { alpha: false, depth: false, stencil: false, antialias: false, powerPreference: 'high-performance' };
+  let gl = null, v2 = false;
+  if (allow2) { try { gl = target.getContext('webgl2', opts); v2 = !!gl; } catch (e) { gl = null; } }
+  if (!gl) { try { gl = target.getContext('webgl', opts) || target.getContext('experimental-webgl', opts); } catch (e) { gl = null; } }
+  if (!gl) return null;
+
+  let half, smooth;
+  if (v2) {
+    gl.getExtension('EXT_color_buffer_float');
+    gl.getExtension('EXT_color_buffer_half_float');
+    half = gl.HALF_FLOAT;
+    smooth = true;                                   // 16-bit float textures always filter in WebGL 2
+  } else {
+    const ext = gl.getExtension('OES_texture_half_float');
+    if (!ext) return null;
+    gl.getExtension('EXT_color_buffer_half_float');
+    half = ext.HALF_FLOAT_OES;
+    smooth = !!gl.getExtension('OES_texture_half_float_linear');
+  }
+
+  function drawable(internal, format) {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, internal, 4, 4, 0, format, half, null);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(fbo);
+    gl.deleteTexture(tex);
+    return ok;
+  }
+
+  let fRGBA, fRG, fR;
+  if (v2) {
+    if (!drawable(gl.RGBA16F, gl.RGBA)) return { retry: true };
+    fRGBA = { internal: gl.RGBA16F, format: gl.RGBA };
+    fRG = drawable(gl.RG16F, gl.RG) ? { internal: gl.RG16F, format: gl.RG } : fRGBA;
+    fR = drawable(gl.R16F, gl.RED) ? { internal: gl.R16F, format: gl.RED } : fRG;
+  } else {
+    if (!drawable(gl.RGBA, gl.RGBA)) return null;
+    fRGBA = fRG = fR = { internal: gl.RGBA, format: gl.RGBA };
+  }
+  return { gl, half, smooth, fRGBA, fRG, fR };
+}
+
+function flat() {
+  // No GPU fluid here: show the greeting as plain glowing type instead.
+  document.body.classList.add('flat', 'lit');
+}
+
+let G = openGL(canvas, true);
+if (G && G.retry) {
+  const fresh = canvas.cloneNode(false);
+  canvas.replaceWith(fresh);
+  canvas = fresh;
+  G = openGL(canvas, false);
+}
+if (!G || G.retry) { flat(); return; }
+
+const gl = G.gl;
+
+/* ---------- shaders ---------- */
+const VERT = `
+precision highp float;
+attribute vec2 aPos;
+uniform vec2 uTexel;
+varying vec2 vUv, vL, vR, vT, vB;
+void main () {
+  vUv = aPos * 0.5 + 0.5;
+  vL = vUv - vec2(uTexel.x, 0.0);
+  vR = vUv + vec2(uTexel.x, 0.0);
+  vT = vUv + vec2(0.0, uTexel.y);
+  vB = vUv - vec2(0.0, uTexel.y);
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}`;
+
+const SPLAT = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uTarget;
+uniform vec2 uPoint;
+uniform vec3 uColor;
+uniform float uAspect, uRadius;
+void main () {
+  vec2 p = vUv - uPoint;
+  p.x *= uAspect;
+  vec4 base = texture2D(uTarget, vUv);
+  gl_FragColor = vec4(base.xyz + exp(-dot(p, p) / uRadius) * uColor, base.a);
+}`;
+
+const ADVECT = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uVelocity, uSource, uMask;
+uniform vec2 uVelTexel, uSrcTexel;
+uniform vec2 uReach;
+uniform float uDt, uFade, uHeldFade, uHold, uCap, uMemo, uMemoFade;
+float peak (vec3 c) { return max(c.r, max(c.g, c.b)); }
+#ifdef MANUAL_FILTER
+vec4 soft (sampler2D s, vec2 uv, vec2 tx) {
+  vec2 st = uv / tx - 0.5;
+  vec2 i = floor(st), f = fract(st);
+  vec4 a = texture2D(s, (i + vec2(0.5, 0.5)) * tx);
+  vec4 b = texture2D(s, (i + vec2(1.5, 0.5)) * tx);
+  vec4 c = texture2D(s, (i + vec2(0.5, 1.5)) * tx);
+  vec4 d = texture2D(s, (i + vec2(1.5, 1.5)) * tx);
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+#endif
+void main () {
+  // Inside the letters the ink barely moves and fades slowly, so the words are what is left when the smoke clears.
+  float held = texture2D(uMask, vUv).r * uHold;
+#ifdef MANUAL_FILTER
+  vec2 v = soft(uVelocity, vUv, uVelTexel).xy;
+  vec4 src = soft(uSource, vUv - uDt * v * uVelTexel * (1.0 - 0.88 * held), uSrcTexel);
+#else
+  vec2 v = texture2D(uVelocity, vUv).xy;
+  vec4 src = texture2D(uSource, vUv - uDt * v * uVelTexel * (1.0 - 0.88 * held));
+#endif
+  vec4 moved = clamp(src, vec4(-uCap), vec4(uCap)) / (1.0 + uDt * mix(uFade, uHeldFade, held));
+  if (uMemo > 0.5) {
+    // Alpha remembers where ink has been lately. It stays put instead of flowing, so the words keep their shape.
+    float near = peak(moved.rgb);
+    near = max(near, peak(texture2D(uSource, vUv + vec2(uReach.x, 0.0)).rgb));
+    near = max(near, peak(texture2D(uSource, vUv - vec2(uReach.x, 0.0)).rgb));
+    near = max(near, peak(texture2D(uSource, vUv + vec2(0.0, uReach.y)).rgb));
+    near = max(near, peak(texture2D(uSource, vUv - vec2(0.0, uReach.y)).rgb));
+    near = max(near, peak(texture2D(uSource, vUv + uReach * 0.7).rgb));
+    near = max(near, peak(texture2D(uSource, vUv - uReach * 0.7).rgb));
+    near = max(near, peak(texture2D(uSource, vUv + vec2(uReach.x, -uReach.y) * 0.7).rgb));
+    near = max(near, peak(texture2D(uSource, vUv + vec2(-uReach.x, uReach.y) * 0.7).rgb));
+    moved.a = max(texture2D(uSource, vUv).a / (1.0 + uDt * uMemoFade), smoothstep(0.06, 0.5, near));
+  }
+  gl_FragColor = moved;
+}`;
+
+const CURL = `
+precision highp float;
+varying vec2 vL, vR, vT, vB;
+uniform sampler2D uVelocity;
+void main () {
+  float l = texture2D(uVelocity, vL).y, r = texture2D(uVelocity, vR).y;
+  float t = texture2D(uVelocity, vT).x, b = texture2D(uVelocity, vB).x;
+  gl_FragColor = vec4(0.5 * (r - l - t + b), 0.0, 0.0, 1.0);
+}`;
+
+const VORTICITY = `
+precision highp float;
+varying vec2 vUv, vL, vR, vT, vB;
+uniform sampler2D uVelocity, uCurl;
+uniform float uSwirl, uDt;
+void main () {
+  float l = texture2D(uCurl, vL).x, r = texture2D(uCurl, vR).x;
+  float t = texture2D(uCurl, vT).x, b = texture2D(uCurl, vB).x;
+  float c = texture2D(uCurl, vUv).x;
+  vec2 f = 0.5 * vec2(abs(t) - abs(b), abs(r) - abs(l));
+  f /= length(f) + 0.0001;
+  f *= uSwirl * c;
+  f.y *= -1.0;
+  vec2 v = texture2D(uVelocity, vUv).xy + f * uDt;
+  gl_FragColor = vec4(clamp(v, vec2(-1000.0), vec2(1000.0)), 0.0, 1.0);
+}`;
+
+const DIVERGENCE = `
+precision highp float;
+varying vec2 vUv, vL, vR, vT, vB;
+uniform sampler2D uVelocity;
+void main () {
+  float l = texture2D(uVelocity, vL).x, r = texture2D(uVelocity, vR).x;
+  float t = texture2D(uVelocity, vT).y, b = texture2D(uVelocity, vB).y;
+  vec2 c = texture2D(uVelocity, vUv).xy;
+  if (vL.x < 0.0) l = -c.x;
+  if (vR.x > 1.0) r = -c.x;
+  if (vT.y > 1.0) t = -c.y;
+  if (vB.y < 0.0) b = -c.y;
+  gl_FragColor = vec4(0.5 * (r - l + t - b), 0.0, 0.0, 1.0);
+}`;
+
+const SCALE = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uSource;
+uniform float uValue;
+void main () { gl_FragColor = uValue * texture2D(uSource, vUv); }`;
+
+const PRESSURE = `
+precision highp float;
+varying vec2 vUv, vL, vR, vT, vB;
+uniform sampler2D uPressure, uDivergence;
+void main () {
+  float l = texture2D(uPressure, vL).x, r = texture2D(uPressure, vR).x;
+  float t = texture2D(uPressure, vT).x, b = texture2D(uPressure, vB).x;
+  float d = texture2D(uDivergence, vUv).x;
+  gl_FragColor = vec4((l + r + b + t - d) * 0.25, 0.0, 0.0, 1.0);
+}`;
+
+const PROJECT = `
+precision highp float;
+varying vec2 vUv, vL, vR, vT, vB;
+uniform sampler2D uPressure, uVelocity;
+void main () {
+  float l = texture2D(uPressure, vL).x, r = texture2D(uPressure, vR).x;
+  float t = texture2D(uPressure, vT).x, b = texture2D(uPressure, vB).x;
+  vec2 v = texture2D(uVelocity, vUv).xy - vec2(r - l, t - b);
+  gl_FragColor = vec4(v, 0.0, 1.0);
+}`;
+
+const SHOW = `
+precision highp float;
+varying vec2 vUv, vL, vR, vT, vB;
+uniform sampler2D uInk, uMask;
+uniform float uTime, uReveal, uAspect, uSnow;
+
+float hash (vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float flakes (vec2 p, float cells, float fall, float sway) {
+  p.y += uTime * fall;
+  p.x += sin(uTime * 0.35 + p.y * 3.0) * sway;
+  vec2 g = p * cells, id = floor(g), f = fract(g) - 0.5;
+  vec2 off = (vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5) * 0.7;
+  float r = mix(0.035, 0.085, hash(id + 1.9));
+  return smoothstep(r, r * 0.25, length(f - off)) * step(0.62, hash(id));
+}
+float cloud (vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float peak (vec3 c) { return max(c.r, max(c.g, c.b)); }
+
+void main () {
+  vec4 here = texture2D(uInk, vUv);
+  vec3 d = here.rgb;
+  float m = peak(d);
+
+  // ink, with a little relief so it reads as liquid
+  float slope = peak(texture2D(uInk, vR).rgb) - peak(texture2D(uInk, vL).rgb)
+              + peak(texture2D(uInk, vT).rgb) - peak(texture2D(uInk, vB).rgb);
+  vec3 ink = d / (1.0 + 0.7 * m);
+  ink *= clamp(1.0 + slope * 0.6, 0.7, 1.35);
+
+  // night sky, a faint aurora, snow
+  vec2 p = vec2(vUv.x * uAspect, vUv.y);
+  vec3 sky = mix(vec3(0.020, 0.030, 0.070), vec3(0.008, 0.008, 0.024), vUv.y);
+  float wave = sin(vUv.x * 3.3 + uTime * 0.10) * 0.05 + sin(vUv.x * 8.1 - uTime * 0.07) * 0.02;
+  float band = vUv.y - 0.74 - wave;
+  sky += vec3(0.03, 0.20, 0.15) * exp(-band * band * 46.0) * (0.55 + 0.45 * sin(vUv.x * 6.0 + uTime * 0.21)) * 0.5;
+  sky += vec3(0.11, 0.05, 0.19) * exp(-(band - 0.09) * (band - 0.09) * 28.0) * 0.4;
+  float snow = flakes(p, 9.0, 0.045, 0.020) * 0.55
+             + flakes(p + 3.7, 16.0, 0.030, 0.012) * 0.35
+             + flakes(p + 9.2, 27.0, 0.020, 0.008) * 0.22;
+  sky += vec3(0.85, 0.90, 1.00) * snow * uSnow * 0.5;
+
+  vec3 c = sky + ink - sky * min(ink, vec3(1.0));
+
+  // The hidden words light up where ink has passed, then dissolve from the edges like smoke.
+  float grain = cloud(p * 15.0 + vec2(0.0, uTime * 0.08)) * 0.6 + cloud(p * 34.0 - uTime * 0.05) * 0.4;
+  float lit = smoothstep(0.10, 0.50, here.a - grain * 0.25) * uReveal;
+  vec2 wobble = vec2(sin(vUv.y * 41.0 + uTime * 1.3), cos(vUv.x * 33.0 - uTime * 1.1)) * 0.0018;
+  vec2 k = texture2D(uMask, vUv + wobble).rg;
+  vec3 tint = mix(vec3(1.0, 0.97, 0.91), d / max(m, 0.001), 0.22 * smoothstep(0.05, 0.4, m));
+  c *= 1.0 - 0.45 * clamp(k.g - k.r, 0.0, 1.0) * lit;
+  c = mix(c, tint, k.r * lit * 0.94);
+
+  c *= 1.0 - 0.38 * smoothstep(0.35, 0.95, length(vUv - 0.5) * 1.25);
+  c += (hash(gl_FragCoord.xy + fract(uTime)) - 0.5) / 255.0;
+  gl_FragColor = vec4(c, 1.0);
+}`;
+
+function compile(type, source) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, source);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh) || 'shader failed');
+  return sh;
+}
+
+let vert;
+function makeProgram(frag, defines) {
+  const p = gl.createProgram();
+  gl.attachShader(p, vert);
+  gl.attachShader(p, compile(gl.FRAGMENT_SHADER, (defines || '') + frag));
+  gl.bindAttribLocation(p, 0, 'aPos');
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link failed');
+  const u = {};
+  const count = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < count; i++) {
+    const name = gl.getActiveUniform(p, i).name;
+    u[name] = gl.getUniformLocation(p, name);
+  }
+  return { p, u };
+}
+
+let P;
+try {
+  vert = compile(gl.VERTEX_SHADER, VERT);
+  P = {
+    splat: makeProgram(SPLAT),
+    advect: makeProgram(ADVECT, G.smooth ? '' : '#define MANUAL_FILTER\n'),
+    curl: makeProgram(CURL),
+    vorticity: makeProgram(VORTICITY),
+    divergence: makeProgram(DIVERGENCE),
+    scale: makeProgram(SCALE),
+    pressure: makeProgram(PRESSURE),
+    project: makeProgram(PROJECT),
+    show: makeProgram(SHOW)
+  };
+} catch (e) {
+  flat();
+  return;
+}
+
+const quad = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);
+gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+gl.disable(gl.BLEND);
+gl.disable(gl.DEPTH_TEST);
+
+/* ---------- render targets ---------- */
+function makeTarget(w, h, fmt, filter) {
+  gl.activeTexture(gl.TEXTURE0);
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, fmt.internal, w, h, 0, fmt.format, G.half, null);
+  const fbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  gl.viewport(0, 0, w, h);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  return { tex, fbo, w, h, tx: 1 / w, ty: 1 / h };
+}
+function makePair(w, h, fmt, filter) {
+  let a = makeTarget(w, h, fmt, filter), b = makeTarget(w, h, fmt, filter);
+  return {
+    w, h, tx: 1 / w, ty: 1 / h,
+    get read() { return a; },
+    get write() { return b; },
+    swap() { const t = a; a = b; b = t; },
+    free() { freeTarget(a); freeTarget(b); }
+  };
+}
+function freeTarget(t) { gl.deleteFramebuffer(t.fbo); gl.deleteTexture(t.tex); }
+
+function bindTex(unit, tex) {
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  return unit;
+}
+function drawTo(target) {
+  if (target) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo);
+    gl.viewport(0, 0, target.w, target.h);
+  } else {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+  }
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+/* ---------- layout ---------- */
+let W = 1, H = 1, boxLeft = 0, boxTop = 0, dprCap = 2;
+let velocity, ink, pressure, divergence, curl, mask = null, builtAspect = 0;
+
+function measure() {
+  const r = canvas.getBoundingClientRect();
+  W = Math.max(1, r.width); H = Math.max(1, r.height);
+  boxLeft = r.left; boxTop = r.top;
+  const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
+  const w = Math.max(2, Math.round(W * dpr)), h = Math.max(2, Math.round(H * dpr));
+  if (canvas.width === w && canvas.height === h) return false;
+  canvas.width = w; canvas.height = h;
+  return true;
+}
+
+function grid(shortSide) {
+  const a = canvas.width / canvas.height;
+  return a >= 1 ? [Math.round(shortSide * a), shortSide] : [shortSide, Math.round(shortSide / a)];
+}
+
+function buildTargets() {
+  if (velocity) { velocity.free(); ink.free(); pressure.free(); freeTarget(divergence); freeTarget(curl); }
+  const filter = G.smooth ? gl.LINEAR : gl.NEAREST;
+  const s = grid(SIM), d = grid(DYE);
+  velocity = makePair(s[0], s[1], G.fRG, filter);
+  ink = makePair(d[0], d[1], G.fRGBA, filter);
+  pressure = makePair(s[0], s[1], G.fR, gl.NEAREST);
+  divergence = makeTarget(s[0], s[1], G.fR, gl.NEAREST);
+  curl = makeTarget(s[0], s[1], G.fR, gl.NEAREST);
+  builtAspect = canvas.width / canvas.height;
+}
+
+/* The words, drawn once to a hidden canvas. Red is the letters; green is the letters plus a fat outline. */
+function buildMask() {
+  const aspect = canvas.width / canvas.height;
+  const mw = aspect >= 1 ? 1024 : Math.max(256, Math.round(1024 * aspect));
+  const mh = aspect >= 1 ? Math.max(256, Math.round(1024 / aspect)) : 1024;
+  const c = document.createElement('canvas');
+  c.width = mw; c.height = mh;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, mw, mh);
+  const face = size => '900 ' + size + 'px ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Helvetica Neue", Arial, sans-serif';
+  const words = MESSAGE.split(/\s+/).filter(Boolean);
+  // Stack the words when the screen is tall, set them on one line when it is wide: whichever comes out larger.
+  let best = null;
+  [words, [words.join(' ')]].forEach(lines => {
+    ctx.font = face(100);
+    let widest = 1;
+    lines.forEach(line => { widest = Math.max(widest, ctx.measureText(line).width); });
+    const size = Math.min(100 * (mw * 0.84) / widest, (mh * 0.5) / (lines.length * 1.04));
+    if (!best || size > best.size) best = { lines, size };
+  });
+  const lineH = best.size * 1.04;
+  const top = mh * 0.5 - (best.lines.length - 1) * lineH / 2;
+  ctx.font = face(best.size);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.globalCompositeOperation = 'lighter';
+  best.lines.forEach((line, i) => {
+    const y = top + i * lineH;
+    ctx.strokeStyle = ctx.fillStyle = '#00ff00';
+    ctx.lineWidth = best.size * 0.17;
+    ctx.strokeText(line, mw / 2, y);
+    ctx.fillText(line, mw / 2, y);
+    ctx.fillStyle = '#ff0000';
+    ctx.fillText(line, mw / 2, y);
+  });
+  if (!mask) mask = gl.createTexture();
+  bindTex(0, mask);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+}
+
+let relayoutTimer = 0;
+function relayout() {
+  if (!measure()) return;
+  const a = canvas.width / canvas.height;
+  if (Math.abs(a - builtAspect) / builtAspect > 0.1) buildTargets();   // small changes (a browser bar sliding) keep the ink
+  buildMask();
+}
+function queueRelayout() { clearTimeout(relayoutTimer); relayoutTimer = setTimeout(relayout, 120); }
+window.addEventListener('resize', queueRelayout);
+if (window.ResizeObserver) new ResizeObserver(queueRelayout).observe(stage);
+
+measure();
+if (Math.min(W, H) >= 700) DYE = 768;
+buildTargets();
+buildMask();
+
+/* ---------- painting ---------- */
+function splat(x, y, vx, vy, color) {
+  const u = P.splat.u;
+  const aspect = canvas.width / canvas.height;
+  const r = NIB * Math.min(1, aspect);
+  gl.useProgram(P.splat.p);
+  gl.uniform2f(u.uTexel, velocity.tx, velocity.ty);
+  gl.uniform1f(u.uAspect, aspect);
+  gl.uniform2f(u.uPoint, x, y);
+  gl.uniform1f(u.uRadius, r * r);
+  gl.uniform1i(u.uTarget, bindTex(0, velocity.read.tex));
+  gl.uniform3f(u.uColor, vx, vy, 0);
+  drawTo(velocity.write);
+  velocity.swap();
+  gl.uniform1i(u.uTarget, bindTex(0, ink.read.tex));
+  gl.uniform3f(u.uColor, color[0], color[1], color[2]);
+  drawTo(ink.write);
+  ink.swap();
+}
+
+function stroke(x0, y0, x1, y1, phase, push, gain, steady) {
+  const dxPx = (x1 - x0) * W, dyPx = (y1 - y0) * H;
+  const dist = Math.hypot(dxPx, dyPx);
+  const shortSide = Math.min(W, H), longSide = Math.max(W, H);
+  const steps = Math.min(8, Math.max(1, Math.ceil(dist / (shortSide * 0.035))));
+  const amount = steady ? gain : gain * Math.min(1, dist / (shortSide * 0.02));
+  for (let i = 1; i <= steps; i++) {
+    const f = i / steps;
+    strokes.push({
+      x: x0 + (x1 - x0) * f, y: y0 + (y1 - y0) * f,
+      vx: dxPx / longSide * push / steps, vy: dyPx / longSide * push / steps,
+      color: inkColor(phase + f * dist / shortSide * 0.22, amount)
+    });
+  }
+  return dist / shortSide;
+}
+
+function puff(x, y, phase) {
+  // a tap on its own blooms outward
+  const reach = Math.min(W, H) * 0.03;
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2 + phase * 6.283;
+    strokes.push({
+      x: x + Math.cos(a) * reach / W, y: y + Math.sin(a) * reach / H,
+      vx: Math.cos(a) * 240, vy: Math.sin(a) * 240,
+      color: inkColor(phase + i * 0.045, 0.2)
+    });
+  }
+}
+
+const px = e => (e.clientX - boxLeft) / W;
+const py = e => 1 - (e.clientY - boxTop) / H;
+
+stage.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  begin();
+  try { stage.setPointerCapture(e.pointerId); } catch (err) { /* synthetic or already released */ }
+  const p = { x: px(e), y: py(e), phase: Math.random() };
+  pointers.set(e.pointerId, p);
+  lastTouch = clock;
+  travelled += 0.12;
+  puff(p.x, p.y, p.phase);
+});
+stage.addEventListener('pointermove', e => {
+  const p = pointers.get(e.pointerId);
+  if (!p) return;
+  const x = px(e), y = py(e);
+  if (Math.hypot((x - p.x) * W, (y - p.y) * H) < 0.5) return;
+  const moved = stroke(p.x, p.y, x, y, p.phase, PUSH, INK);
+  p.phase += moved * 0.22;
+  p.x = x; p.y = y;
+  travelled += moved;
+  lastTouch = lastMove = clock;
+});
+function lift(e) { pointers.delete(e.pointerId); lastTouch = clock; }
+stage.addEventListener('pointerup', lift);
+stage.addEventListener('pointercancel', lift);
+stage.addEventListener('contextmenu', e => e.preventDefault());
+
+/* When nobody is touching it, the sky paints itself, slowly. */
+let driftT = Math.random() * 40, driftAt = null, driftPhase = Math.random();
+function drift(dt) {
+  if (calm) return;
+  if (begun && (pointers.size > 0 || clock - lastTouch < 4.5)) { driftAt = null; return; }
+  driftT += dt;
+  const t = driftT;
+  const x = 0.5 + 0.37 * Math.sin(t * 0.43 + 1.3) * Math.cos(t * 0.17);
+  const y = 0.5 + 0.33 * Math.sin(t * 0.31) + 0.07 * Math.sin(t * 0.83);
+  if (driftAt) driftPhase += stroke(driftAt[0], driftAt[1], x, y, driftPhase, PUSH * 1.6, 0.06, true) * 0.3;
+  driftAt = [x, y];
+}
+
+/* ---------- one step of the fluid ---------- */
+function step(dt) {
+  let u;
+
+  u = P.curl.u;
+  gl.useProgram(P.curl.p);
+  gl.uniform2f(u.uTexel, velocity.tx, velocity.ty);
+  gl.uniform1i(u.uVelocity, bindTex(0, velocity.read.tex));
+  drawTo(curl);
+
+  u = P.vorticity.u;
+  gl.useProgram(P.vorticity.p);
+  gl.uniform2f(u.uTexel, velocity.tx, velocity.ty);
+  gl.uniform1i(u.uVelocity, bindTex(0, velocity.read.tex));
+  gl.uniform1i(u.uCurl, bindTex(1, curl.tex));
+  gl.uniform1f(u.uSwirl, SWIRL);
+  gl.uniform1f(u.uDt, dt);
+  drawTo(velocity.write);
+  velocity.swap();
+
+  u = P.divergence.u;
+  gl.useProgram(P.divergence.p);
+  gl.uniform2f(u.uTexel, velocity.tx, velocity.ty);
+  gl.uniform1i(u.uVelocity, bindTex(0, velocity.read.tex));
+  drawTo(divergence);
+
+  u = P.scale.u;
+  gl.useProgram(P.scale.p);
+  gl.uniform2f(u.uTexel, velocity.tx, velocity.ty);
+  gl.uniform1i(u.uSource, bindTex(0, pressure.read.tex));
+  gl.uniform1f(u.uValue, 0.8);
+  drawTo(pressure.write);
+  pressure.swap();
+
+  u = P.pressure.u;
+  gl.useProgram(P.pressure.p);
+  gl.uniform2f(u.uTexel, velocity.tx, velocity.ty);
+  gl.uniform1i(u.uDivergence, bindTex(1, divergence.tex));
+  for (let i = 0; i < SOLVE; i++) {
+    gl.uniform1i(u.uPressure, bindTex(0, pressure.read.tex));
+    drawTo(pressure.write);
+    pressure.swap();
+  }
+
+  u = P.project.u;
+  gl.useProgram(P.project.p);
+  gl.uniform2f(u.uTexel, velocity.tx, velocity.ty);
+  gl.uniform1i(u.uPressure, bindTex(0, pressure.read.tex));
+  gl.uniform1i(u.uVelocity, bindTex(1, velocity.read.tex));
+  drawTo(velocity.write);
+  velocity.swap();
+
+  u = P.advect.u;
+  gl.useProgram(P.advect.p);
+  gl.uniform2f(u.uTexel, velocity.tx, velocity.ty);
+  gl.uniform2f(u.uVelTexel, velocity.tx, velocity.ty);
+  gl.uniform1f(u.uDt, dt);
+  gl.uniform1i(u.uMask, bindTex(2, mask));
+
+  // the fluid carries itself along
+  gl.uniform2f(u.uSrcTexel, velocity.tx, velocity.ty);
+  gl.uniform1i(u.uVelocity, bindTex(0, velocity.read.tex));
+  gl.uniform1i(u.uSource, 0);
+  gl.uniform1f(u.uFade, VEL_FADE);
+  gl.uniform1f(u.uHeldFade, VEL_FADE);
+  gl.uniform1f(u.uHold, 0);
+  gl.uniform1f(u.uCap, 1000);
+  gl.uniform1f(u.uMemo, 0);
+  drawTo(velocity.write);
+  velocity.swap();
+
+  // and carries the ink
+  gl.uniform2f(u.uSrcTexel, ink.tx, ink.ty);
+  gl.uniform1i(u.uVelocity, bindTex(0, velocity.read.tex));
+  gl.uniform1i(u.uSource, bindTex(1, ink.read.tex));
+  gl.uniform1f(u.uFade, INK_FADE);
+  gl.uniform1f(u.uHeldFade, HELD_FADE);
+  gl.uniform1f(u.uHold, reveal);
+  gl.uniform1f(u.uCap, 8);
+  gl.uniform1f(u.uMemo, 1);
+  gl.uniform1f(u.uMemoFade, MEMO_FADE);
+  gl.uniform2f(u.uReach, 0.03 * Math.min(W, H) / W, 0.03 * Math.min(W, H) / H);
+  drawTo(ink.write);
+  ink.swap();
+}
+
+function show() {
+  const u = P.show.u;
+  gl.useProgram(P.show.p);
+  gl.uniform2f(u.uTexel, ink.tx, ink.ty);
+  gl.uniform1i(u.uInk, bindTex(0, ink.read.tex));
+  gl.uniform1i(u.uMask, bindTex(1, mask));
+  gl.uniform1f(u.uTime, clock);
+  gl.uniform1f(u.uReveal, reveal);
+  gl.uniform1f(u.uAspect, canvas.width / canvas.height);
+  gl.uniform1f(u.uSnow, calm ? 0 : 1);
+  drawTo(null);
+}
+
+/* ---------- the loop ---------- */
+let last = 0, slowFrames = 0, lost = false;
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (lost) return;
+  let dt = (now - last) / 1000;
+  last = now;
+  if (!(dt > 0) || dt > 0.25) dt = 1 / 60;           // first frame, or back from a pause
+  // a phone that cannot keep up gets a lighter picture, once
+  slowFrames = dt > 0.045 ? slowFrames + 1 : 0;
+  if (slowFrames > 90 && dprCap > 1) {
+    dprCap = 1; DYE = 384; slowFrames = 0;
+    measure(); buildTargets(); buildMask();
+  }
+  dt = Math.min(dt, 1 / 30);
+  clock += dt;
+
+  drift(dt);
+  for (let i = 0; i < strokes.length; i++) {
+    const s = strokes[i];
+    splat(s.x, s.y, s.vx, s.vy, s.color);
+  }
+  strokes.length = 0;
+
+  // the words come up once a finger has really been moving
+  const goal = Math.min(1, Math.max(0, (travelled - 0.6) / 1.8));
+  reveal += (goal * goal * (3 - 2 * goal) - reveal) * Math.min(1, dt * 1.6);
+  if (reveal > 0.95) document.body.classList.add('found');
+
+  step(dt);
+  show();
+  wind();
+}
+
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
+canvas.addEventListener('webglcontextrestored', () => { location.reload(); });
+
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
