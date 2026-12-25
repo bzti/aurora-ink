@@ -13,14 +13,15 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.35'%3E%3Cstop offset='0' stop-color='%2349f2c2'/%3E%3Cstop offset='.6' stop-color='%238061ff'/%3E%3Cstop offset='1' stop-color='%23ff52b8'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%2304060e'/%3E%3Ccircle cx='32' cy='32' r='17' fill='url(%23g)'/%3E%3C/svg%3E">
-<meta name="theme-color" content="#04060e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.35'%3E%3Cstop offset='0' stop-color='%23ff8fa8'/%3E%3Cstop offset='.55' stop-color='%23c2183f'/%3E%3Cstop offset='1' stop-color='%235a0f3c'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230a0308'/%3E%3Ccircle cx='32' cy='32' r='17' fill='url(%23g)'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0a0308">
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,400&family=Martian+Mono:wght@300;400&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* Polar night, one dark world. Full-bleed ink; type hangs top-left, controls sit on the bottom edge. */
-  --night:#04060e; --snow:#f3ede2; --mute:rgba(243,237,226,.58); --hair:rgba(243,237,226,.22);
-  --aurora:#49f2c2; --rose:#ff78b0;
+  /* A dark room lit by wine-colored light. Full-bleed ink; type hangs top-left, controls sit on the bottom edge.
+     The script swaps --night, --accent and the three washes when another color scheme is picked. */
+  --night:#0a0308; --snow:#f6ece8; --mute:rgba(246,236,232,.6); --hair:rgba(246,236,232,.24); --accent:#ff8fa8;
+  --wash1:rgba(194,24,63,.26); --wash2:rgba(125,22,112,.24); --wash3:rgba(255,140,102,.10);
   --display:"Bodoni Moda","Bodoni 72","Didot",Georgia,serif;
   --label:"Martian Mono",ui-monospace,"SF Mono",Menlo,monospace;
   color-scheme:dark;
@@ -29,7 +30,7 @@ html,body{height:100%;margin:0}
 body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;background:var(--night);color:var(--snow);
   font-family:var(--label);font-weight:300;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--aurora);outline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -37,23 +38,25 @@ button{font:inherit;color:inherit}
 
 <style>
 #stage{position:absolute;inset:0;touch-action:none;background:
-  radial-gradient(120% 55% at 28% 24%,rgba(73,242,194,.20),transparent 62%),
-  radial-gradient(90% 48% at 80% 32%,rgba(150,110,255,.20),transparent 64%),
-  radial-gradient(80% 40% at 50% 100%,rgba(255,120,176,.10),transparent 60%),
+  radial-gradient(120% 55% at 28% 24%,var(--wash1),transparent 62%),
+  radial-gradient(90% 48% at 80% 32%,var(--wash2),transparent 64%),
+  radial-gradient(80% 40% at 50% 100%,var(--wash3),transparent 60%),
   var(--night)}
 #ink{position:absolute;inset:0;width:100%;height:100%;display:block}
 #begin{position:absolute;inset:0;width:100%;height:100%;border:0;padding:18vh 24px 0;background:none;cursor:pointer;touch-action:none;
-  display:grid;place-content:center;justify-items:center;gap:16px;transition:opacity .9s ease}
+  display:grid;place-content:center;justify-items:center;gap:16px;transition:opacity .9s ease,visibility 0s linear .9s}
 #begin .ring{width:64px;height:64px;border-radius:50%;border:1px solid var(--hair);display:grid;place-items:center;animation:breathe 3.4s ease-in-out infinite}
 #begin .ring::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--snow)}
-#begin .say{font-family:var(--display);font-style:italic;font-size:clamp(30px,9vw,50px);line-height:1}
-#begin .sub{font-size:10.5px;letter-spacing:.16em;color:var(--mute)}
+#begin .say{font-family:var(--display);font-style:italic;font-size:clamp(30px,9vw,50px);line-height:1;text-shadow:0 1px 18px rgba(0,0,0,.7)}
+#begin .sub{font-size:10.5px;letter-spacing:.16em;color:var(--mute);text-shadow:0 1px 10px rgba(0,0,0,.8)}
 #begin:focus-visible{outline-offset:-12px}
-.lit #begin{opacity:0;pointer-events:none}
+/* Once it has faded, the cover is taken off the screen entirely so nothing sits over the moving ink. */
+.lit #begin{opacity:0;visibility:hidden;pointer-events:none}
+.lit #begin .ring{animation:none}
 @keyframes breathe{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.22);opacity:1}}
 #plain{display:none;position:absolute;inset:0;margin:0;place-content:center;text-align:center;padding:0 24px;
   font-family:var(--display);font-style:italic;font-size:clamp(44px,15vw,96px);line-height:1.02;
-  color:var(--snow);text-shadow:0 0 28px rgba(73,242,194,.75),0 0 70px rgba(150,110,255,.6)}
+  color:var(--snow);text-shadow:0 0 28px rgba(255,90,130,.75),0 0 70px rgba(150,40,120,.6)}
 .flat #plain{display:grid}
 .flat #ink,.flat #begin{display:none}
 </style>
@@ -68,7 +71,7 @@ button{font:inherit;color:inherit}
 </main>
 
 <style>
-.mast{position:absolute;left:0;top:0;padding:22px 20px;max-width:21rem;pointer-events:none;text-shadow:0 1px 14px rgba(4,6,14,.85)}
+.mast{position:absolute;left:0;top:0;padding:22px 20px;max-width:21rem;pointer-events:none;text-shadow:0 1px 14px rgba(0,0,0,.85)}
 .mast h1{margin:0;font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(38px,11vw,60px);line-height:.92;
   letter-spacing:-.01em;text-wrap:balance;transition:font-size .9s ease}
 .mast .credit{margin:12px 0 0;font-size:10.5px;line-height:1.6;letter-spacing:.05em;color:var(--mute)}
@@ -82,36 +85,40 @@ button{font:inherit;color:inherit}
 
 <style>
 #hint{position:absolute;left:0;right:0;bottom:86px;margin:0;text-align:center;font-size:10.5px;letter-spacing:.16em;color:var(--mute);
-  opacity:0;transition:opacity 1.2s ease;pointer-events:none;text-shadow:0 1px 10px rgba(4,6,14,.9)}
+  opacity:0;transition:opacity 1.2s ease;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.9)}
 .lit #hint{opacity:1}
 .lit.found #hint,.flat #hint{opacity:0}
-.dock{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:16px;
+.dock{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;
   padding:16px 20px 20px;pointer-events:none}
 .dock>*{pointer-events:auto}
-.swatches{display:flex;gap:12px}
-.swatch{width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--hair);cursor:pointer;transition:box-shadow .25s ease}
+.swatches,.tools{display:flex;gap:9px;align-items:center}
+.swatch{width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--hair);cursor:pointer;transition:box-shadow .25s ease}
+.swatch[data-palette="burgundy"]{background:conic-gradient(from 200deg,#7a0a26,#d21f4b,#7d1670,#ff8c66,#7a0a26)}
 .swatch[data-palette="aurora"]{background:conic-gradient(from 200deg,#19ff99,#14ccff,#8061ff,#ff52b8,#19ff99)}
 .swatch[data-palette="ember"]{background:conic-gradient(from 200deg,#ff381a,#ff850f,#ffcc47,#f52e61,#ff381a)}
 .swatch[data-palette="mint"]{background:conic-gradient(from 200deg,#ff1a29,#f2f2e6,#14d95c,#f2f2e6,#ff1a29)}
 .swatch[aria-pressed="true"]{box-shadow:0 0 0 3px var(--night),0 0 0 4.5px var(--snow)}
-#sound{display:inline-flex;align-items:center;gap:9px;height:40px;padding:0 15px;border-radius:20px;border:1px solid var(--hair);
-  background:rgba(4,6,14,.5);font-size:10.5px;letter-spacing:.1em;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-#sound svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tool{width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--hair);background:rgba(0,0,0,.6);cursor:pointer;
+  display:grid;place-items:center;font-size:11px;letter-spacing:.02em;color:var(--mute)}
+.tool svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tool[aria-pressed="true"]{background:var(--snow);border-color:var(--snow);color:var(--night)}
 #sound[aria-pressed="false"] .waves{display:none}
-#sound[aria-pressed="false"]{color:var(--mute)}
 .flat .dock{display:none}
 </style>
 <p id="hint" aria-hidden="true">keep swirling</p>
-<nav class="dock" aria-label="Colors and sound">
+<nav class="dock" aria-label="Colors, mirrors and sound">
   <div class="swatches">
-    <button class="swatch" type="button" data-palette="aurora" aria-pressed="true" aria-label="Aurora colors"></button>
+    <button class="swatch" type="button" data-palette="burgundy" aria-pressed="true" aria-label="Burgundy colors"></button>
+    <button class="swatch" type="button" data-palette="aurora" aria-pressed="false" aria-label="Aurora colors"></button>
     <button class="swatch" type="button" data-palette="ember" aria-pressed="false" aria-label="Ember colors"></button>
     <button class="swatch" type="button" data-palette="mint" aria-pressed="false" aria-label="Peppermint colors"></button>
   </div>
-  <button id="sound" type="button" aria-pressed="true">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z"/><path class="waves" d="M15.5 9a4.5 4.5 0 010 6M18 6.5a8 8 0 010 11"/></svg>
-    <span id="sound-label">sound on</span>
-  </button>
+  <div class="tools">
+    <button id="mirror" class="tool" type="button" aria-pressed="true" aria-label="Symmetry: four mirrored quarters">×4</button>
+    <button id="sound" class="tool" type="button" aria-pressed="true" aria-label="Sound">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z"/><path class="waves" d="M15.5 9a4.5 4.5 0 010 6M18 6.5a8 8 0 010 11"/></svg>
+    </button>
+  </div>
 </nav>
 
 <script>
@@ -119,8 +126,8 @@ button{font:inherit;color:inherit}
 'use strict';
 
 /* ------------------------------------------------------------------
-   Aurora ink. A small fluid solver (Stam's stable fluids, on the GPU)
-   that you paint with a finger. The words below hide in the ink.
+   Aurora ink. A small fluid solver on the GPU that you stir with a
+   finger. The words below hide in the ink.
    ------------------------------------------------------------------ */
 
 const MESSAGE = 'merry xmas emily';
@@ -128,32 +135,111 @@ const MESSAGE = 'merry xmas emily';
 const stage = document.getElementById('stage');
 const beginBtn = document.getElementById('begin');
 const soundBtn = document.getElementById('sound');
-const soundLabel = document.getElementById('sound-label');
+const mirrorBtn = document.getElementById('mirror');
 const swatches = Array.from(document.querySelectorAll('[data-palette]'));
 const calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 let canvas = document.getElementById('ink');
 
 /* ---------- tuning ---------- */
 const SIM = 128;            // velocity grid, cells along the short side
-let DYE = 512;              // ink grid, cells along the short side
-const SOLVE = 18;           // pressure iterations
-const SWIRL = 24;           // vorticity confinement
-const PUSH = 5200;          // how hard a finger shoves the fluid
-const INK = 0.26;           // how much ink a finger lays down
-const NIB = 0.052;          // brush radius, as a share of the short side
-const VEL_FADE = 0.3, INK_FADE = 0.85, HELD_FADE = 0.35;
-const MEMO_FADE = 0.2;       // how fast the words forget the ink that lit them
+const PRE = 1, POST = 1, BOTTOM = 4;    // pressure: smoothing sweeps on the way down the grids, on the way back up, and on the coarsest one
+const STIR = 0.85;          // how firmly the fluid under a finger is dragged along at the finger's own speed
+const INK = 0.24;           // how much ink a finger lays down
+const NIB = 0.058;          // brush radius, as a share of the short side
+const INK_MOST = 4;         // the most ink one spot can hold, however hard the screen is scrubbed
+const VEL_FADE = 0.08;      // drag on the fluid, per second
+const INK_FADE = 0.42, HELD_FADE = 0.3;
+const MEMO_FADE = 0.2;      // how fast the words forget the ink that lit them
+const BREEZE = 1.3;         // strength of the slow vortex cells that keep everything drifting
+const SOLID = 1.0;          // how strongly the lit words resist the flow, so it parts around them
+const TRIP = 1.0;           // how psychedelic the picture is: 0 is plain ink
 
-/* ---------- colors ---------- */
-const PALETTES = {
-  aurora: [[0.10, 1.00, 0.60], [0.08, 0.80, 1.00], [0.50, 0.38, 1.00], [1.00, 0.32, 0.72]],
-  ember:  [[1.00, 0.22, 0.10], [1.00, 0.52, 0.06], [1.00, 0.80, 0.28], [0.96, 0.18, 0.38]],
-  mint:   [[1.00, 0.10, 0.16], [0.95, 0.95, 0.90], [0.08, 0.85, 0.36], [0.95, 0.95, 0.90]]
+// Quality steps. The page opens on the richest one, times the graphics chip on its first few frames, and drops
+// straight to the step that chip can draw with room to spare. After that it only ever steps down, and only when
+// the chip itself is what is holding frames up.
+// sharp: the most canvas pixels per screen point. pixels: the most canvas pixels in all. ink: the ink grid's share of full size.
+// crisp: the ink is carried with the round-trip correction (three passes over the ink where the plain way takes one).
+// load: about how much drawing the step costs, as a share of the richest.
+const QUALITY = [
+  { sharp: 2.0, pixels: 2.4e6, ink: 1.25, crisp: true, load: 1.0 },
+  { sharp: 1.8, pixels: 2.0e6, ink: 1.0, crisp: true, load: 0.7 },
+  { sharp: 1.8, pixels: 2.0e6, ink: 1.0, crisp: false, load: 0.47 },
+  { sharp: 1.4, pixels: 1.2e6, ink: 0.8, crisp: false, load: 0.33 },
+  { sharp: 1.0, pixels: 0.7e6, ink: 0.625, crisp: false, load: 0.2 }
+];
+const PROBE = true;         // time the chip directly (see probe); off, the page only watches the gaps between frames
+const ROOM = 9;             // milliseconds one frame's drawing may take and still leave slack inside a sixtieth of a second
+let quality = 0;
+let inkBase = 512;          // ink grid at full quality, cells along the short side
+
+/* ---------- color schemes ----------
+   stops: the ink colors a stroke cycles through.
+   sheen: the band of colors that rides through dense ink (a + b * cos(2pi(t + d))).
+   pearl: the same kind of band, kept bright, for the words.
+   rim: the thin bright edge the ink gets where it faces the light.
+   deep: how much the thickest ink darkens, the way wine does in a glass, instead of washing out toward white.
+   sky and bands: the backdrop. night, accent and wash: the page around the canvas. */
+const THEMES = {
+  burgundy: {
+    stops: [[0.78, 0.03, 0.16], [1.00, 0.10, 0.22], [0.55, 0.04, 0.30], [1.00, 0.40, 0.33]],
+    sheenA: [0.65, 0.15, 0.22], sheenB: [0.35, 0.15, 0.12], sheenD: [0.00, 0.04, 0.10],
+    pearlA: [0.97, 0.84, 0.76], pearlB: [0.03, 0.12, 0.10], pearlD: [0.00, 0.18, 0.35],
+    rim: [1.00, 0.80, 0.58], deep: 0.45,
+    skyLow: [0.060, 0.010, 0.028], skyHigh: [0.026, 0.005, 0.016],
+    bandA: [0.26, 0.04, 0.11], bandB: [0.14, 0.03, 0.17],
+    night: '#0a0308', accent: '#ff8fa8',
+    wash: ['rgba(194,24,63,.26)', 'rgba(125,22,112,.24)', 'rgba(255,140,102,.10)']
+  },
+  aurora: {
+    stops: [[0.10, 1.00, 0.60], [0.08, 0.80, 1.00], [0.50, 0.38, 1.00], [1.00, 0.32, 0.72]],
+    sheenA: [0.50, 0.50, 0.50], sheenB: [0.50, 0.50, 0.50], sheenD: [0.00, 0.33, 0.67],
+    pearlA: [0.81, 0.81, 0.81], pearlB: [0.19, 0.19, 0.19], pearlD: [0.00, 0.33, 0.67],
+    rim: [0.75, 1.00, 0.95], deep: 0,
+    skyLow: [0.020, 0.030, 0.070], skyHigh: [0.008, 0.008, 0.024],
+    bandA: [0.03, 0.20, 0.15], bandB: [0.11, 0.05, 0.19],
+    night: '#04060e', accent: '#49f2c2',
+    wash: ['rgba(73,242,194,.20)', 'rgba(150,110,255,.20)', 'rgba(255,120,176,.10)']
+  },
+  ember: {
+    stops: [[1.00, 0.22, 0.10], [1.00, 0.52, 0.06], [1.00, 0.80, 0.28], [0.96, 0.18, 0.38]],
+    sheenA: [0.70, 0.38, 0.14], sheenB: [0.30, 0.32, 0.14], sheenD: [0.00, 0.08, 0.20],
+    pearlA: [0.95, 0.86, 0.72], pearlB: [0.05, 0.12, 0.20], pearlD: [0.00, 0.15, 0.35],
+    rim: [1.00, 0.93, 0.70], deep: 0,
+    skyLow: [0.055, 0.022, 0.010], skyHigh: [0.022, 0.008, 0.006],
+    bandA: [0.24, 0.09, 0.02], bandB: [0.18, 0.04, 0.06],
+    night: '#0a0503', accent: '#ffb347',
+    wash: ['rgba(255,110,40,.22)', 'rgba(245,46,97,.18)', 'rgba(255,204,71,.10)']
+  },
+  mint: {
+    stops: [[1.00, 0.10, 0.16], [0.95, 0.95, 0.90], [0.08, 0.85, 0.36], [0.95, 0.95, 0.90]],
+    sheenA: [0.60, 0.60, 0.52], sheenB: [0.40, 0.40, 0.40], sheenD: [0.00, 0.50, 0.52],
+    pearlA: [0.90, 0.90, 0.88], pearlB: [0.10, 0.10, 0.10], pearlD: [0.00, 0.50, 0.52],
+    rim: [1.00, 1.00, 0.96], deep: 0,
+    skyLow: [0.012, 0.040, 0.034], skyHigh: [0.006, 0.014, 0.014],
+    bandA: [0.04, 0.20, 0.10], bandB: [0.20, 0.04, 0.06],
+    night: '#03080a', accent: '#7dffb0',
+    wash: ['rgba(20,217,92,.18)', 'rgba(255,26,41,.16)', 'rgba(242,242,230,.08)']
+  }
 };
-let palette = 'aurora';
+const TONE_KEYS = ['sheenA', 'sheenB', 'sheenD', 'pearlA', 'pearlB', 'pearlD', 'rim', 'skyLow', 'skyHigh', 'bandA', 'bandB'];
+let palette = 'burgundy';
+const live = {};            // the tones on screen now; they glide toward the chosen scheme
+TONE_KEYS.forEach(k => { live[k] = THEMES[palette][k].slice(); });
+live.deep = THEMES[palette].deep;
+
+function setTheme(name) {
+  palette = name;
+  const t = THEMES[name], root = document.documentElement.style;
+  root.setProperty('--night', t.night);
+  root.setProperty('--accent', t.accent);
+  t.wash.forEach((w, i) => root.setProperty('--wash' + (i + 1), w));
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', t.night);
+  swatches.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.palette === name)));
+}
 
 function inkColor(phase, gain) {
-  const stops = PALETTES[palette];
+  const stops = THEMES[palette].stops;
   const t = (((phase % 1) + 1) % 1) * stops.length;
   const i = Math.floor(t), f = t - i, s = f * f * (3 - 2 * f);
   const a = stops[i % stops.length], b = stops[(i + 1) % stops.length];
@@ -167,8 +253,29 @@ let lastTouch = -100;       // clock time of the last finger contact
 let lastMove = -100;        // clock time of the last finger movement
 let travelled = 0;          // total finger travel, in short sides
 let reveal = 0;             // 0..1, how far the hidden words have come up
+/* How each stroke is repeated. Every copy is the stroke put through a 2x2 matrix about the middle of the screen:
+   the mirrors flip it, the wheel turns it. The fluid is pushed the same way, so the flow itself keeps the symmetry.
+   The wheel's arms cross near the middle, so each one lays less ink. */
+const SYMMETRY = [
+  { label: '×4', say: 'four mirrored quarters', ink: 1, copies: [[1, 0, 0, 1], [-1, 0, 0, 1], [1, 0, 0, -1], [-1, 0, 0, -1]] },
+  { label: '×6', say: 'a six-armed wheel', ink: 0.6, copies: wheel(6) },
+  { label: '×1', say: 'off', ink: 1, copies: [[1, 0, 0, 1]] },
+  { label: '×2', say: 'left and right mirrored', ink: 1, copies: [[1, 0, 0, 1], [-1, 0, 0, 1]] }
+];
+function wheel(n) {
+  const turns = [];
+  for (let k = 0; k < n; k++) {
+    const a = k / n * Math.PI * 2;
+    turns.push([Math.cos(a), -Math.sin(a), Math.sin(a), Math.cos(a)]);
+  }
+  return turns;
+}
+let symmetry = 0;
+let copies = SYMMETRY[symmetry].copies;
+let pulse = 0;              // jumps to 1 on each bell note, then fades: the picture breathes with the music
+let beat = 0, beatEase = 0; // notes played so far, and the same count eased: the color bands step along with it
 const pointers = new Map();
-const strokes = [];         // splats waiting for the next frame
+const dabs = [];            // dabs of ink waiting for the next frame
 
 function begin() {
   if (begun) return;
@@ -187,7 +294,8 @@ const FIGURE = { 0: 932.33, 2: 880.00, 3: 932.33, 4: 783.99 };    // B flat, A, 
 const GROUND = [196.00, 174.61, 155.56, 146.83];                  // G, F, E flat, D: one per bar
 
 let audio = null, muted = false;
-let winding = false, stepIx = 0, nextTime = 0, restAt = -100;
+let winding = false, wasHeard = false, stepIx = 0, nextTime = 0, restAt = -100;
+const beats = [];           // audio-clock times of notes that have been queued but not yet heard
 
 function buildAudio() {
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -199,7 +307,7 @@ function buildAudio() {
   squash.threshold.value = -16; squash.ratio.value = 5; squash.attack.value = 0.004; squash.release.value = 0.25;
   const bus = ctx.createGain();
   const room = ctx.createConvolver();
-  const len = Math.floor(ctx.sampleRate * 2.4);
+  const len = Math.floor(ctx.sampleRate * 1.8);
   const tail = ctx.createBuffer(2, len, ctx.sampleRate);
   for (let ch = 0; ch < 2; ch++) {
     const d = tail.getChannelData(ch);
@@ -259,15 +367,21 @@ function ground(freq, when) {
 function playStep(i, when) {
   const s = i % 6, bar = Math.floor(i / 6);
   const note = FIGURE[s];
-  if (note) bell(note, when, s === 0 ? 0.2 : 0.15, s === 2 || s === 3 ? 0.9 : 1.5);
+  if (note) {
+    bell(note, when, s === 0 ? 0.2 : 0.15, s === 2 || s === 3 ? 0.9 : 1.5);
+    beats.push(when);
+  }
   if (s === 0 && bar >= 4) ground(GROUND[bar % 4], when);
   if (s === 0 && bar >= 8) bell(1174.66, when, 0.055, 2.2);       // a high D that hangs over the bar
   if (note && bar >= 12) bell(note * 2, when, 0.03, 0.7);         // the figure again, an octave up
 }
 
+/* The tune keeps time whether or not it can be heard: with the sound off, the same beat still moves the picture. */
 function wind() {
-  if (!audio || muted || audio.ctx.state !== 'running') { winding = false; return; }
-  const now = audio.ctx.currentTime;
+  const heard = !!audio && !muted && audio.ctx.state === 'running';
+  if (heard !== wasHeard) { wasHeard = heard; winding = false; beats.length = 0; }   // the clock it counts on has changed
+  const now = heard ? audio.ctx.currentTime : clock;
+  while (beats.length && now >= beats[0]) { beats.shift(); pulse = 1; beat++; }
   const moving = begun && pointers.size > 0 && clock - lastMove < 0.4;
   if (!moving) {
     if (winding) { winding = false; restAt = clock; }
@@ -280,7 +394,8 @@ function wind() {
   }
   if (nextTime < now) nextTime = now + 0.03;
   while (nextTime < now + 0.14) {
-    playStep(stepIx, nextTime);
+    if (heard) playStep(stepIx, nextTime);
+    else if (FIGURE[stepIx % 6]) beats.push(nextTime);
     nextTime += EIGHTH;
     stepIx++;
   }
@@ -289,14 +404,20 @@ function wind() {
 soundBtn.addEventListener('click', () => {
   muted = !muted;
   soundBtn.setAttribute('aria-pressed', String(!muted));
-  soundLabel.textContent = muted ? 'sound off' : 'sound on';
   if (audio) audio.master.gain.setTargetAtTime(muted ? 0 : 0.9, audio.ctx.currentTime, 0.05);
 });
 
-swatches.forEach(btn => btn.addEventListener('click', () => {
-  palette = btn.dataset.palette;
-  swatches.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-}));
+mirrorBtn.addEventListener('click', () => {
+  symmetry = (symmetry + 1) % SYMMETRY.length;
+  const mode = SYMMETRY[symmetry];
+  copies = mode.copies;
+  mirrorBtn.textContent = mode.label;
+  mirrorBtn.setAttribute('aria-pressed', String(copies.length > 1));
+  mirrorBtn.setAttribute('aria-label', 'Symmetry: ' + mode.say);
+});
+
+swatches.forEach(btn => btn.addEventListener('click', () => setTheme(btn.dataset.palette)));
+setTheme(palette);
 
 beginBtn.addEventListener('click', begin);
 
@@ -324,14 +445,14 @@ function openGL(target, allow2) {
     smooth = !!gl.getExtension('OES_texture_half_float_linear');
   }
 
-  function drawable(internal, format) {
+  function drawable(internal, format, type) {
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texImage2D(gl.TEXTURE_2D, 0, internal, 4, 4, 0, format, half, null);
+    gl.texImage2D(gl.TEXTURE_2D, 0, internal, 4, 4, 0, format, type || half, null);
     const fbo = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
@@ -342,17 +463,19 @@ function openGL(target, allow2) {
     return ok;
   }
 
-  let fRGBA, fRG, fR;
+  let fRGBA, fRG, fR, fP;
   if (v2) {
     if (!drawable(gl.RGBA16F, gl.RGBA)) return { retry: true };
     fRGBA = { internal: gl.RGBA16F, format: gl.RGBA };
     fRG = drawable(gl.RG16F, gl.RG) ? { internal: gl.RG16F, format: gl.RG } : fRGBA;
     fR = drawable(gl.R16F, gl.RED) ? { internal: gl.R16F, format: gl.RED } : fRG;
+    // Pressure is a small difference between large numbers, so it gets 32-bit floats where they can be drawn to.
+    fP = drawable(gl.R32F, gl.RED, gl.FLOAT) ? { internal: gl.R32F, format: gl.RED, type: gl.FLOAT } : fR;
   } else {
     if (!drawable(gl.RGBA, gl.RGBA)) return null;
-    fRGBA = fRG = fR = { internal: gl.RGBA, format: gl.RGBA };
+    fRGBA = fRG = fR = fP = { internal: gl.RGBA, format: gl.RGBA };
   }
-  return { gl, half, smooth, fRGBA, fRG, fR };
+  return { gl, half, smooth, fRGBA, fRG, fR, fP };
 }
 
 function flat() {
@@ -386,28 +509,46 @@ void main () {
   gl_Position = vec4(aPos, 0.0, 1.0);
 }`;
 
-const SPLAT = `
+/* One dab under a finger, drawn into a small box around it, not over the whole screen.
+   For ink (uLerp 0) it adds color. For the fluid (uLerp 1) it pulls the velocity there toward the finger's own
+   velocity, the way a spoon drags the liquid it touches. uRate is this frame's length in sixtieths of a second:
+   the pull is the same per second whether the screen draws 30, 60 or 120 frames in it. */
+const DAB = `
+precision highp float;
+varying vec2 vUv;
+uniform vec2 uPoint;
+uniform vec3 uColor;
+uniform float uAspect, uRadius, uLerp, uStrength, uRate;
+void main () {
+  vec2 p = vUv - uPoint;
+  p.x *= uAspect;
+  float g = max(0.0, exp(-dot(p, p) / uRadius) - 0.00012);
+  gl_FragColor = vec4(uColor * mix(g, 1.0, uLerp), (1.0 - pow(1.0 - g * uStrength, uRate)) * uLerp);
+}`;
+
+/* The same dab for graphics chips that cannot blend onto a float picture: it copies the whole field instead. */
+const DAB_COPY = `
 precision highp float;
 varying vec2 vUv;
 uniform sampler2D uTarget;
 uniform vec2 uPoint;
 uniform vec3 uColor;
-uniform float uAspect, uRadius;
+uniform float uAspect, uRadius, uLerp, uStrength, uRate;
 void main () {
   vec2 p = vUv - uPoint;
   p.x *= uAspect;
+  float g = max(0.0, exp(-dot(p, p) / uRadius) - 0.00012);
   vec4 base = texture2D(uTarget, vUv);
-  gl_FragColor = vec4(base.xyz + exp(-dot(p, p) / uRadius) * uColor, base.a);
+  vec3 added = base.xyz + uColor * g;
+  vec3 pulled = mix(base.xyz, uColor, clamp(1.0 - pow(1.0 - g * uStrength, uRate), 0.0, 1.0));
+  gl_FragColor = vec4(mix(added, pulled, uLerp), base.a);
 }`;
 
-const ADVECT = `
-precision highp float;
-varying vec2 vUv;
-uniform sampler2D uVelocity, uSource, uMask;
-uniform vec2 uVelTexel, uSrcTexel;
-uniform vec2 uReach;
-uniform float uDt, uFade, uHeldFade, uHold, uCap, uMemo, uMemoFade;
-float peak (vec3 c) { return max(c.r, max(c.g, c.b)); }
+/* Shared by every shader that follows the flow backwards. origin() says where the fluid now at a point came from:
+   it reads the flow, steps half way back, reads the flow again there, and uses that reading for the whole step.
+   Following the curve of the path this way keeps what spins in an eddy on its circle. One straight step cuts the
+   corner, and the ink in every whirl drifts outward a little each frame. */
+const TRACE = `
 #ifdef MANUAL_FILTER
 vec4 soft (sampler2D s, vec2 uv, vec2 tx) {
   vec2 st = uv / tx - 0.5;
@@ -418,59 +559,129 @@ vec4 soft (sampler2D s, vec2 uv, vec2 tx) {
   vec4 d = texture2D(s, (i + vec2(1.5, 1.5)) * tx);
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
+#define FLOW(at) soft(uVelocity, at, uVelTexel).xy
+#else
+#define FLOW(at) texture2D(uVelocity, at).xy
 #endif
+vec2 origin (vec2 at, vec2 reach) {
+  return at - reach * FLOW(at - 0.5 * reach * FLOW(at));
+}
+`;
+
+/* Carry a field along the flow: look back along the path to where each parcel came from. */
+const ADVECT = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uVelocity, uSource, uMask;
+uniform vec2 uVelTexel, uSrcTexel;
+uniform vec2 uReach;
+uniform float uDt, uFade, uHeldFade, uHold, uCap, uMemo, uMemoFade;
+${TRACE}
+float peak (vec3 c) { return max(c.r, max(c.g, c.b)); }
 void main () {
   // Inside the letters the ink barely moves and fades slowly, so the words are what is left when the smoke clears.
-  float held = texture2D(uMask, vUv).r * uHold;
+  vec2 k = texture2D(uMask, vUv).rg;
+  float held = k.r * uHold;
+  vec2 from = origin(vUv, uDt * uVelTexel * (1.0 - 0.88 * held));
 #ifdef MANUAL_FILTER
-  vec2 v = soft(uVelocity, vUv, uVelTexel).xy;
-  vec4 src = soft(uSource, vUv - uDt * v * uVelTexel * (1.0 - 0.88 * held), uSrcTexel);
+  vec4 src = soft(uSource, from, uSrcTexel);
 #else
-  vec2 v = texture2D(uVelocity, vUv).xy;
-  vec4 src = texture2D(uSource, vUv - uDt * v * uVelTexel * (1.0 - 0.88 * held));
+  vec4 src = texture2D(uSource, from);
 #endif
   vec4 moved = clamp(src, vec4(-uCap), vec4(uCap)) / (1.0 + uDt * mix(uFade, uHeldFade, held));
   if (uMemo > 0.5) {
     // Alpha remembers where ink has been lately. It stays put instead of flowing, so the words keep their shape.
-    float near = peak(moved.rgb);
-    near = max(near, peak(texture2D(uSource, vUv + vec2(uReach.x, 0.0)).rgb));
-    near = max(near, peak(texture2D(uSource, vUv - vec2(uReach.x, 0.0)).rgb));
-    near = max(near, peak(texture2D(uSource, vUv + vec2(0.0, uReach.y)).rgb));
-    near = max(near, peak(texture2D(uSource, vUv - vec2(0.0, uReach.y)).rgb));
-    near = max(near, peak(texture2D(uSource, vUv + uReach * 0.7).rgb));
-    near = max(near, peak(texture2D(uSource, vUv - uReach * 0.7).rgb));
-    near = max(near, peak(texture2D(uSource, vUv + vec2(uReach.x, -uReach.y) * 0.7).rgb));
-    near = max(near, peak(texture2D(uSource, vUv + vec2(-uReach.x, uReach.y) * 0.7).rgb));
-    moved.a = max(texture2D(uSource, vUv).a / (1.0 + uDt * uMemoFade), smoothstep(0.06, 0.5, near));
+    // Only the letters ever read it, so it is only worked out in and around them.
+    float memo = 0.0;
+    if (k.g > 0.004) {
+      float near = peak(moved.rgb);
+      near = max(near, peak(texture2D(uSource, vUv + uReach).rgb));
+      near = max(near, peak(texture2D(uSource, vUv - uReach).rgb));
+      near = max(near, peak(texture2D(uSource, vUv + vec2(uReach.x, -uReach.y)).rgb));
+      near = max(near, peak(texture2D(uSource, vUv + vec2(-uReach.x, uReach.y)).rgb));
+      memo = max(texture2D(uSource, vUv).a / (1.0 + uDt * uMemoFade), smoothstep(0.06, 0.5, near));
+    }
+    moved.a = memo;
   }
   gl_FragColor = moved;
 }`;
 
-const CURL = `
+/* The second-order correction for the fluid's own motion (MacCormack). The field is carried forward, then back again;
+   whatever the round trip lost is half the error of one trip, and is added back. This keeps eddies crisp and alive
+   instead of smearing them out a little more every frame. Where the corrected value overshoots the values it came
+   from, the plain forward value is used instead: clamping there lets thin sheets of noise build up along the walls. */
+const CORRECT = `
 precision highp float;
-varying vec2 vL, vR, vT, vB;
-uniform sampler2D uVelocity;
+varying vec2 vUv;
+uniform sampler2D uVelocity, uForward, uBackward, uMask;
+uniform vec2 uVelTexel;
+uniform float uDt, uFade, uSolid, uTime, uBreeze, uAspect;
+${TRACE}
+// One of the slow vortex cells that keep everything drifting. They mirror left to right and top to bottom,
+// so the drift never breaks the kaleidoscope, and nothing flows through the edges of the screen.
+vec2 cell (vec2 q, vec2 n) {
+  return vec2(sin(n.x * q.x) * cos(n.y * q.y), -(n.x / n.y) * cos(n.x * q.x) * sin(n.y * q.y));
+}
 void main () {
-  float l = texture2D(uVelocity, vL).y, r = texture2D(uVelocity, vR).y;
-  float t = texture2D(uVelocity, vT).x, b = texture2D(uVelocity, vB).x;
-  gl_FragColor = vec4(0.5 * (r - l - t + b), 0.0, 0.0, 1.0);
+  vec2 v = texture2D(uVelocity, vUv).xy;
+  vec2 from = origin(vUv, uDt * uVelTexel);
+  vec2 corner = (floor(from / uVelTexel - 0.5) + 0.5) * uVelTexel;
+  vec2 a = texture2D(uVelocity, corner).xy;
+  vec2 b = texture2D(uVelocity, corner + vec2(uVelTexel.x, 0.0)).xy;
+  vec2 c = texture2D(uVelocity, corner + vec2(0.0, uVelTexel.y)).xy;
+  vec2 d = texture2D(uVelocity, corner + uVelTexel).xy;
+  vec2 lo = min(min(a, b), min(c, d)), hi = max(max(a, b), max(c, d));
+  vec2 plain = texture2D(uForward, vUv).xy;
+  vec2 r = plain + 0.5 * (v - texture2D(uBackward, vUv).xy);
+  if (r.x < lo.x || r.x > hi.x) r.x = plain.x;
+  if (r.y < lo.y || r.y > hi.y) r.y = plain.y;
+  vec2 q = (vUv - 0.5) * 6.2832;
+  bool tall = uAspect < 1.0;
+  vec2 drift = cell(q, tall ? vec2(1.0, 2.0) : vec2(2.0, 1.0)) * cos(uTime * 0.11)
+             + cell(q, vec2(1.0, 1.0)) * sin(uTime * 0.07 + 1.0) * 0.7
+             + cell(q, tall ? vec2(2.0, 3.0) : vec2(3.0, 2.0)) * sin(uTime * 0.13 + 2.0) * 0.5;
+  r += drift * vec2(min(uAspect, 1.0), 1.0 / max(uAspect, 1.0)) * uBreeze * uDt;
+
+  // the lit words are soft obstacles: the fluid slows inside them and the pressure step routes it around
+  r /= 1.0 + uDt * (uFade + uSolid * texture2D(uMask, vUv).r);
+  gl_FragColor = vec4(clamp(r, vec2(-1000.0), vec2(1000.0)), 0.0, 1.0);
 }`;
 
-const VORTICITY = `
+/* The ink's own round trip (see CORRECT): carried forward, carried back, and half of what the trip lost put back.
+   Carried the plain way, the ink blurs a little every frame, so it goes soft, and softer still at 120 frames a second
+   than at 60. This keeps its edges, and makes the picture the same at any frame rate. Ink is only carried, never fed
+   back into the flow, so here it is safe to simply hold the result within the values it came from. */
+const SETTLE = `
 precision highp float;
-varying vec2 vUv, vL, vR, vT, vB;
-uniform sampler2D uVelocity, uCurl;
-uniform float uSwirl, uDt;
+varying vec2 vUv;
+uniform sampler2D uVelocity, uSource, uForward, uBackward, uMask;
+uniform vec2 uVelTexel, uSrcTexel, uReach;
+uniform float uDt, uFade, uHeldFade, uHold, uCap, uMemoFade;
+${TRACE}
+float peak (vec3 c) { return max(c.r, max(c.g, c.b)); }
 void main () {
-  float l = texture2D(uCurl, vL).x, r = texture2D(uCurl, vR).x;
-  float t = texture2D(uCurl, vT).x, b = texture2D(uCurl, vB).x;
-  float c = texture2D(uCurl, vUv).x;
-  vec2 f = 0.5 * vec2(abs(t) - abs(b), abs(r) - abs(l));
-  f /= length(f) + 0.0001;
-  f *= uSwirl * c;
-  f.y *= -1.0;
-  vec2 v = texture2D(uVelocity, vUv).xy + f * uDt;
-  gl_FragColor = vec4(clamp(v, vec2(-1000.0), vec2(1000.0)), 0.0, 1.0);
+  vec2 k = texture2D(uMask, vUv).rg;
+  float held = k.r * uHold;
+  vec2 from = origin(vUv, uDt * uVelTexel * (1.0 - 0.88 * held));
+  vec2 corner = (floor(from / uSrcTexel - 0.5) + 0.5) * uSrcTexel;
+  vec3 a = texture2D(uSource, corner).rgb;
+  vec3 b = texture2D(uSource, corner + vec2(uSrcTexel.x, 0.0)).rgb;
+  vec3 c = texture2D(uSource, corner + vec2(0.0, uSrcTexel.y)).rgb;
+  vec3 d = texture2D(uSource, corner + uSrcTexel).rgb;
+  vec4 was = texture2D(uSource, vUv);
+  vec3 r = texture2D(uForward, vUv).rgb + 0.5 * (was.rgb - texture2D(uBackward, vUv).rgb);
+  r = clamp(r, min(min(a, b), min(c, d)), max(max(a, b), max(c, d)));
+  vec4 moved = vec4(min(r, vec3(uCap)) / (1.0 + uDt * mix(uFade, uHeldFade, held)), 0.0);
+  if (k.g > 0.004) {
+    // the words' memory of where ink has been lately, as in ADVECT
+    float near = peak(moved.rgb);
+    near = max(near, peak(texture2D(uSource, vUv + uReach).rgb));
+    near = max(near, peak(texture2D(uSource, vUv - uReach).rgb));
+    near = max(near, peak(texture2D(uSource, vUv + vec2(uReach.x, -uReach.y)).rgb));
+    near = max(near, peak(texture2D(uSource, vUv + vec2(-uReach.x, uReach.y)).rgb));
+    moved.a = max(was.a / (1.0 + uDt * uMemoFade), smoothstep(0.06, 0.5, near));
+  }
+  gl_FragColor = moved;
 }`;
 
 const DIVERGENCE = `
@@ -495,15 +706,75 @@ uniform sampler2D uSource;
 uniform float uValue;
 void main () { gl_FragColor = uValue * texture2D(uSource, vUv); }`;
 
-const PRESSURE = `
+/* The pressure that keeps the fluid from squeezing is found on a stack of grids, each half as fine as the last.
+   Broad pushes are settled quickly on the coarse grids, fine detail on the fine ones (a multigrid V-cycle).
+   SMOOTH is one damped relaxation sweep, on any grid. */
+const SMOOTH = `
 precision highp float;
 varying vec2 vUv, vL, vR, vT, vB;
-uniform sampler2D uPressure, uDivergence;
+uniform sampler2D uPressure, uRhs;
 void main () {
-  float l = texture2D(uPressure, vL).x, r = texture2D(uPressure, vR).x;
-  float t = texture2D(uPressure, vT).x, b = texture2D(uPressure, vB).x;
-  float d = texture2D(uDivergence, vUv).x;
-  gl_FragColor = vec4((l + r + b + t - d) * 0.25, 0.0, 0.0, 1.0);
+  float p = texture2D(uPressure, vUv).x;
+  float around = (texture2D(uPressure, vL).x + texture2D(uPressure, vR).x) + (texture2D(uPressure, vT).x + texture2D(uPressure, vB).x);
+  gl_FragColor = vec4(mix(p, (around - texture2D(uRhs, vUv).x) * 0.25, 0.8), 0.0, 0.0, 1.0);
+}`;
+
+/* Last frame's pressure is the first guess for this frame's, and it is a better guess if it is first moved along
+   with the flow: the pressure round a moving finger, or in the eye of an eddy, travels with it. */
+const CARRY = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uPressure, uVelocity;
+uniform vec2 uTexel;
+uniform float uDt;
+void main () {
+  vec2 st = (vUv - uDt * texture2D(uVelocity, vUv).xy * uTexel) / uTexel - 0.5;
+  vec2 i = floor(st), f = st - i;
+  float a = texture2D(uPressure, (i + vec2(0.5, 0.5)) * uTexel).x;
+  float b = texture2D(uPressure, (i + vec2(1.5, 0.5)) * uTexel).x;
+  float c = texture2D(uPressure, (i + vec2(0.5, 1.5)) * uTexel).x;
+  float d = texture2D(uPressure, (i + vec2(1.5, 1.5)) * uTexel).x;
+  // a shade under the full value, so that an overall offset, which means nothing to the flow, cannot build up over minutes
+  gl_FragColor = vec4(0.97 * mix(mix(a, b, f.x), mix(c, d, f.x), f.y), 0.0, 0.0, 1.0);
+}`;
+
+/* The first sweep on a coarse grid, which starts from zero. */
+const SEED = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uRhs;
+void main () { gl_FragColor = vec4(-0.2 * texture2D(uRhs, vUv).x, 0.0, 0.0, 1.0); }`;
+
+/* What the finer grid has not settled yet, summed over the four finer cells under each coarse one. */
+const RESTRICT = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uPressure, uRhs;
+uniform vec2 uFine;
+float p (vec2 at) { return texture2D(uPressure, at).x; }
+void main () {
+  vec2 h = 0.5 * uFine, x = vec2(uFine.x, 0.0), y = vec2(0.0, uFine.y);
+  vec2 a = vUv - h, b = vUv + vec2(h.x, -h.y), c = vUv + vec2(-h.x, h.y), d = vUv + h;
+  float inside = (p(a) + p(d)) + (p(b) + p(c));
+  float outside = ((p(a - x) + p(b + x)) + (p(c - x) + p(d + x))) + ((p(a - y) + p(c + y)) + (p(b - y) + p(d + y)));
+  float rhs = (texture2D(uRhs, a).x + texture2D(uRhs, d).x) + (texture2D(uRhs, b).x + texture2D(uRhs, c).x);
+  gl_FragColor = vec4(rhs + 2.0 * inside - outside, 0.0, 0.0, 1.0);
+}`;
+
+/* The coarse grid's answer, blended smoothly back into the finer one. */
+const PROLONG = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uPressure, uCoarse;
+uniform vec2 uCoarseTexel;
+void main () {
+  vec2 st = vUv / uCoarseTexel - 0.5;
+  vec2 i = floor(st), f = st - i;
+  float a = texture2D(uCoarse, (i + vec2(0.5, 0.5)) * uCoarseTexel).x;
+  float b = texture2D(uCoarse, (i + vec2(1.5, 0.5)) * uCoarseTexel).x;
+  float c = texture2D(uCoarse, (i + vec2(0.5, 1.5)) * uCoarseTexel).x;
+  float d = texture2D(uCoarse, (i + vec2(1.5, 1.5)) * uCoarseTexel).x;
+  gl_FragColor = vec4(texture2D(uPressure, vUv).x + mix(mix(a, b, f.x), mix(c, d, f.x), f.y), 0.0, 0.0, 1.0);
 }`;
 
 const PROJECT = `
@@ -513,15 +784,44 @@ uniform sampler2D uPressure, uVelocity;
 void main () {
   float l = texture2D(uPressure, vL).x, r = texture2D(uPressure, vR).x;
   float t = texture2D(uPressure, vT).x, b = texture2D(uPressure, vB).x;
-  vec2 v = texture2D(uVelocity, vUv).xy - vec2(r - l, t - b);
+  vec2 v = texture2D(uVelocity, vUv).xy - 0.5 * vec2(r - l, t - b);
+  // the edges of the screen are walls: the flow slides along them and never through, so no ink piles up there
+  if (vL.x < 0.0 || vR.x > 1.0) v.x = 0.0;
+  if (vB.y < 0.0 || vT.y > 1.0) v.y = 0.0;
   gl_FragColor = vec4(v, 0.0, 1.0);
+}`;
+
+/* A small, soft copy of the ink, used as the light that spills off it. */
+const SHRINK = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uSource;
+uniform vec2 uTexel;
+void main () {
+  vec2 o = uTexel * 1.5;
+  vec3 c = texture2D(uSource, vUv + o).rgb + texture2D(uSource, vUv - o).rgb
+         + texture2D(uSource, vUv + vec2(o.x, -o.y)).rgb + texture2D(uSource, vUv + vec2(-o.x, o.y)).rgb;
+  gl_FragColor = vec4(c * 0.25, 1.0);
+}`;
+
+const BLUR = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uSource;
+uniform vec2 uStep;
+void main () {
+  vec3 c = texture2D(uSource, vUv).rgb * 0.2941
+         + (texture2D(uSource, vUv + uStep * 1.3333).rgb + texture2D(uSource, vUv - uStep * 1.3333).rgb) * 0.3529;
+  gl_FragColor = vec4(c, 1.0);
 }`;
 
 const SHOW = `
 precision highp float;
-varying vec2 vUv, vL, vR, vT, vB;
-uniform sampler2D uInk, uMask;
-uniform float uTime, uReveal, uAspect, uSnow;
+varying vec2 vUv;
+uniform sampler2D uInk, uMask, uGlow;
+uniform vec2 uTexel;
+uniform vec3 uSheenA, uSheenB, uSheenD, uPearlA, uPearlB, uPearlD, uRim, uSkyLow, uSkyHigh, uBandA, uBandB;
+uniform float uTime, uReveal, uAspect, uSnow, uTrip, uGlowGain, uPulse, uBeat, uDeep;
 
 float hash (vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -532,9 +832,10 @@ float flakes (vec2 p, float cells, float fall, float sway) {
   p.y += uTime * fall;
   p.x += sin(uTime * 0.35 + p.y * 3.0) * sway;
   vec2 g = p * cells, id = floor(g), f = fract(g) - 0.5;
-  vec2 off = (vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5) * 0.7;
-  float r = mix(0.035, 0.085, hash(id + 1.9));
-  return smoothstep(r, r * 0.25, length(f - off)) * step(0.62, hash(id));
+  float h = hash(id);                                // one random number per cell, cut three ways: cheaper than four
+  vec2 off = (vec2(fract(h * 17.31), fract(h * 91.7)) - 0.5) * 0.7;
+  float r = mix(0.035, 0.085, fract(h * 53.9));
+  return smoothstep(r, r * 0.25, length(f - off)) * step(0.62, h);
 }
 float cloud (vec2 p) {
   vec2 i = floor(p), f = fract(p);
@@ -542,40 +843,63 @@ float cloud (vec2 p) {
   return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 float peak (vec3 c) { return max(c.r, max(c.g, c.b)); }
+vec3 tone (vec3 a, vec3 b, vec3 d, float t) { return a + b * cos(6.2832 * (t + d)); }
 
 void main () {
-  vec4 here = texture2D(uInk, vUv);
-  vec3 d = here.rgb;
+  // the whole picture sways like something seen through water, and leans in a hair on every bell note
+  vec2 uv = vUv + uTrip * vec2(0.0075 * sin(vUv.y * 7.0 + uTime * 0.55) + 0.0035 * sin(vUv.y * 17.0 - uTime * 0.8),
+                               0.0055 * cos(vUv.x * 6.0 - uTime * 0.45) + 0.0030 * cos(vUv.x * 14.0 + uTime * 0.7));
+  uv = 0.5 + (uv - 0.5) * (1.0 - 0.007 * uPulse * uTrip);
+
+  // Red and blue are read a hair apart. That fringes the edges of the ink with color,
+  // and the difference between the two readings doubles as the light that gives the ink its relief.
+  vec4 here = texture2D(uInk, uv);
+  vec2 lean = uTexel * 1.5 + (uv - 0.5) * (0.005 + 0.004 * uPulse) * uTrip;
+  vec3 a = texture2D(uInk, uv - lean).rgb;
+  vec3 b = texture2D(uInk, uv + lean).rgb;
+  vec3 d = vec3(a.r, here.g, b.b);
   float m = peak(d);
+  vec3 ink = d / (1.0 + 0.7 * m) * (1.0 - uDeep * smoothstep(0.8, 3.5, m));
+  // (taken below the level where the ink is already as deep as it gets: flooded areas stay smooth instead of grainy)
+  float lift = min(peak(b), 3.0) - min(peak(a), 3.0);
+  ink *= clamp(1.0 + lift * 0.9, 0.72, 1.32);
 
-  // ink, with a little relief so it reads as liquid
-  float slope = peak(texture2D(uInk, vR).rgb) - peak(texture2D(uInk, vL).rgb)
-              + peak(texture2D(uInk, vT).rgb) - peak(texture2D(uInk, vB).rgb);
-  vec3 ink = d / (1.0 + 0.7 * m);
-  ink *= clamp(1.0 + slope * 0.6, 0.7, 1.35);
+  // Iridescence: bands of the scheme's own colors ride on how dense the ink is. They drift, and step along on every
+  // bell note. The count of bands levels off in the densest ink, so they never crowd into a moire.
+  float depth = 2.0 * m / (1.0 + 0.45 * m);
+  vec3 sheen = tone(uSheenA, uSheenB, uSheenD, depth + uTime * 0.06 + uBeat + dot(uv, vec2(0.30, 0.22)));
+  ink = mix(ink, peak(ink) * sheen * 1.15, 0.5 * uTrip * smoothstep(0.05, 0.6, m));
 
-  // night sky, a faint aurora, snow
+  // a thin bright rim where the edge of the ink faces the light
+  ink += uRim * smoothstep(0.03, 0.4, lift) * 0.3 * uTrip;
+
+  // light spilling off the ink; it swells on every bell note
+  vec3 halo = texture2D(uGlow, uv).rgb;
+  // (it falls on the ink's surroundings; where the ink is flooded it would only wash the color out)
+  ink += halo / (1.0 + 0.8 * peak(halo)) * uGlowGain * (1.0 + 0.7 * uPulse) * (1.0 - 0.8 * smoothstep(2.0, 4.0, m));
+
+  // night sky, two faint bands of light, snow
   vec2 p = vec2(vUv.x * uAspect, vUv.y);
-  vec3 sky = mix(vec3(0.020, 0.030, 0.070), vec3(0.008, 0.008, 0.024), vUv.y);
+  vec3 sky = mix(uSkyLow, uSkyHigh, vUv.y);
   float wave = sin(vUv.x * 3.3 + uTime * 0.10) * 0.05 + sin(vUv.x * 8.1 - uTime * 0.07) * 0.02;
   float band = vUv.y - 0.74 - wave;
-  sky += vec3(0.03, 0.20, 0.15) * exp(-band * band * 46.0) * (0.55 + 0.45 * sin(vUv.x * 6.0 + uTime * 0.21)) * 0.5;
-  sky += vec3(0.11, 0.05, 0.19) * exp(-(band - 0.09) * (band - 0.09) * 28.0) * 0.4;
-  float snow = flakes(p, 9.0, 0.045, 0.020) * 0.55
-             + flakes(p + 3.7, 16.0, 0.030, 0.012) * 0.35
-             + flakes(p + 9.2, 27.0, 0.020, 0.008) * 0.22;
-  sky += vec3(0.85, 0.90, 1.00) * snow * uSnow * 0.5;
+  sky += uBandA * exp(-band * band * 46.0) * (0.55 + 0.45 * sin(vUv.x * 6.0 + uTime * 0.21)) * 0.5;
+  sky += uBandB * exp(-(band - 0.09) * (band - 0.09) * 28.0) * 0.4;
+  float snow = flakes(p, 9.0, 0.045, 0.020) * 0.6 + flakes(p + 3.7, 19.0, 0.028, 0.012) * 0.38;
+  sky += vec3(0.90, 0.90, 0.95) * snow * uSnow * 0.5;
 
   vec3 c = sky + ink - sky * min(ink, vec3(1.0));
 
   // The hidden words light up where ink has passed, then dissolve from the edges like smoke.
-  float grain = cloud(p * 15.0 + vec2(0.0, uTime * 0.08)) * 0.6 + cloud(p * 34.0 - uTime * 0.05) * 0.4;
-  float lit = smoothstep(0.10, 0.50, here.a - grain * 0.25) * uReveal;
-  vec2 wobble = vec2(sin(vUv.y * 41.0 + uTime * 1.3), cos(vUv.x * 33.0 - uTime * 1.1)) * 0.0018;
-  vec2 k = texture2D(uMask, vUv + wobble).rg;
-  vec3 tint = mix(vec3(1.0, 0.97, 0.91), d / max(m, 0.001), 0.22 * smoothstep(0.05, 0.4, m));
-  c *= 1.0 - 0.45 * clamp(k.g - k.r, 0.0, 1.0) * lit;
-  c = mix(c, tint, k.r * lit * 0.94);
+  vec2 wobble = vec2(sin(uv.y * 41.0 + uTime * 1.3), cos(uv.x * 33.0 - uTime * 1.1)) * 0.0018;
+  vec2 k = texture2D(uMask, uv + wobble).rg;
+  if (k.g > 0.004 && uReveal > 0.001) {
+    float grain = cloud(p * 15.0 + vec2(0.0, uTime * 0.08)) * 0.6 + cloud(p * 34.0 - uTime * 0.05) * 0.4;
+    float lit = smoothstep(0.10, 0.50, here.a - grain * 0.25) * uReveal;
+    vec3 pearl = mix(vec3(1.0, 0.97, 0.91), tone(uPearlA, uPearlB, uPearlD, uv.y * 1.7 + uv.x * 0.8 - uTime * 0.1), 0.75 * uTrip);
+    c *= 1.0 - 0.5 * clamp(k.g - k.r, 0.0, 1.0) * lit;
+    c = mix(c, pearl, k.r * lit * 0.94);
+  }
 
   c *= 1.0 - 0.38 * smoothstep(0.35, 0.95, length(vUv - 0.5) * 1.25);
   c += (hash(gl_FragCoord.xy + fract(uTime)) - 0.5) / 255.0;
@@ -611,14 +935,21 @@ let P;
 try {
   vert = compile(gl.VERTEX_SHADER, VERT);
   P = {
-    splat: makeProgram(SPLAT),
+    dab: makeProgram(DAB),
+    dabCopy: makeProgram(DAB_COPY),
     advect: makeProgram(ADVECT, G.smooth ? '' : '#define MANUAL_FILTER\n'),
-    curl: makeProgram(CURL),
-    vorticity: makeProgram(VORTICITY),
+    settle: makeProgram(SETTLE, G.smooth ? '' : '#define MANUAL_FILTER\n'),
+    correct: makeProgram(CORRECT, G.smooth ? '' : '#define MANUAL_FILTER\n'),
     divergence: makeProgram(DIVERGENCE),
     scale: makeProgram(SCALE),
-    pressure: makeProgram(PRESSURE),
+    smooth: makeProgram(SMOOTH),
+    seed: makeProgram(SEED),
+    carry: makeProgram(CARRY),
+    restrict: makeProgram(RESTRICT),
+    prolong: makeProgram(PROLONG),
     project: makeProgram(PROJECT),
+    shrink: makeProgram(SHRINK),
+    blur: makeProgram(BLUR),
     show: makeProgram(SHOW)
   };
 } catch (e) {
@@ -643,7 +974,7 @@ function makeTarget(w, h, fmt, filter) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texImage2D(gl.TEXTURE_2D, 0, fmt.internal, w, h, 0, fmt.format, G.half, null);
+  gl.texImage2D(gl.TEXTURE_2D, 0, fmt.internal, w, h, 0, fmt.format, fmt.type || G.half, null);
   const fbo = gl.createFramebuffer();
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
@@ -681,42 +1012,88 @@ function drawTo(target) {
 }
 
 /* ---------- layout ---------- */
-let W = 1, H = 1, boxLeft = 0, boxTop = 0, dprCap = 2;
-let velocity, ink, pressure, divergence, curl, mask = null, builtAspect = 0;
+let W = 1, H = 1, boxLeft = 0, boxTop = 0;
+let velocity, forward, backward, ink, inkTrip = null, levels = [], glowA = null, glowB = null, mask = null, builtAspect = 0;
+const glowOn = G.smooth;    // the soft light needs smooth texture reads
 
 function measure() {
   const r = canvas.getBoundingClientRect();
   W = Math.max(1, r.width); H = Math.max(1, r.height);
   boxLeft = r.left; boxTop = r.top;
-  const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
+  // Sharp enough to read, never more pixels than the current quality step allows: a huge window is not a reason to stutter.
+  const q = QUALITY[quality];
+  const dpr = Math.max(0.75, Math.min(window.devicePixelRatio || 1, q.sharp, Math.sqrt(q.pixels / (W * H))));
   const w = Math.max(2, Math.round(W * dpr)), h = Math.max(2, Math.round(H * dpr));
   if (canvas.width === w && canvas.height === h) return false;
   canvas.width = w; canvas.height = h;
   return true;
 }
 
-function grid(shortSide) {
+function grid(shortSide, step) {
   const a = canvas.width / canvas.height;
-  return a >= 1 ? [Math.round(shortSide * a), shortSide] : [shortSide, Math.round(shortSide / a)];
+  let longSide = Math.round(shortSide * Math.max(a, 1 / a));
+  if (step) longSide = Math.max(step, Math.round(longSide / step) * step);   // the fluid's grid has to halve cleanly, several times over
+  return a >= 1 ? [longSide, shortSide] : [shortSide, longSide];
+}
+function inkGrid() { return grid(Math.round(inkBase * QUALITY[quality].ink)); }
+
+function buildGlow() {
+  if (glowA) { freeTarget(glowA); freeTarget(glowB); glowA = glowB = null; }
+  if (!glowOn) return;
+  const w = Math.max(16, Math.round(ink.w / 6)), h = Math.max(16, Math.round(ink.h / 6));
+  glowA = makeTarget(w, h, G.fRGBA, gl.LINEAR);
+  glowB = makeTarget(w, h, G.fRGBA, gl.LINEAR);
 }
 
 function buildTargets() {
-  if (velocity) { velocity.free(); ink.free(); pressure.free(); freeTarget(divergence); freeTarget(curl); }
+  if (velocity) {
+    velocity.free(); ink.free();
+    [forward, backward].forEach(freeTarget);
+    levels.forEach(L => { L.p.free(); freeTarget(L.rhs); });
+  }
   const filter = G.smooth ? gl.LINEAR : gl.NEAREST;
-  const s = grid(SIM), d = grid(DYE);
+  const s = grid(SIM, 16), d = inkGrid();
   velocity = makePair(s[0], s[1], G.fRG, filter);
+  forward = makeTarget(s[0], s[1], G.fRG, filter);
+  backward = makeTarget(s[0], s[1], G.fRG, filter);
   ink = makePair(d[0], d[1], G.fRGBA, filter);
-  pressure = makePair(s[0], s[1], G.fR, gl.NEAREST);
-  divergence = makeTarget(s[0], s[1], G.fR, gl.NEAREST);
-  curl = makeTarget(s[0], s[1], G.fR, gl.NEAREST);
+  // the stack of grids the pressure is found on: p is the pressure, rhs what it has to cancel
+  levels = [];
+  for (let w = s[0], h = s[1]; levels.length < 5 && Math.min(w, h) >= 8; w = Math.ceil(w / 2), h = Math.ceil(h / 2)) {
+    levels.push({ p: makePair(w, h, G.fP, gl.NEAREST), rhs: makeTarget(w, h, G.fP, gl.NEAREST), tx: 1 / w, ty: 1 / h });
+  }
+  buildGlow();
+  buildInkTrip();
   builtAspect = canvas.width / canvas.height;
+}
+
+/* Two spare ink-sized pictures for the ink's round trip. Only the richer quality steps use them. */
+function buildInkTrip() {
+  if (inkTrip) { inkTrip.forEach(freeTarget); inkTrip = null; }
+  if (!QUALITY[quality].crisp) return;
+  inkTrip = [makeTarget(ink.w, ink.h, G.fRGBA, gl.NEAREST), makeTarget(ink.w, ink.h, G.fRGBA, gl.NEAREST)];
+}
+
+/* Change the ink grid's size and keep the picture that is in it. */
+function resizeInk() {
+  const d = inkGrid();
+  if (d[0] === ink.w && d[1] === ink.h) return;
+  const next = makePair(d[0], d[1], G.fRGBA, G.smooth ? gl.LINEAR : gl.NEAREST);
+  gl.useProgram(P.scale.p);
+  gl.uniform1i(P.scale.u.uSource, bindTex(0, ink.read.tex));
+  gl.uniform1f(P.scale.u.uValue, 1);
+  drawTo(next.write);
+  next.swap();
+  ink.free();
+  ink = next;
+  buildGlow();
 }
 
 /* The words, drawn once to a hidden canvas. Red is the letters; green is the letters plus a fat outline. */
 function buildMask() {
   const aspect = canvas.width / canvas.height;
-  const mw = aspect >= 1 ? 1024 : Math.max(256, Math.round(1024 * aspect));
-  const mh = aspect >= 1 ? Math.max(256, Math.round(1024 / aspect)) : 1024;
+  const mw = aspect >= 1 ? 1536 : Math.max(256, Math.round(1536 * aspect));
+  const mh = aspect >= 1 ? Math.max(256, Math.round(1536 / aspect)) : 1536;
   const c = document.createElement('canvas');
   c.width = mw; c.height = mh;
   const ctx = c.getContext('2d');
@@ -772,68 +1149,165 @@ window.addEventListener('resize', queueRelayout);
 if (window.ResizeObserver) new ResizeObserver(queueRelayout).observe(stage);
 
 measure();
-if (Math.min(W, H) >= 700) DYE = 768;
+if (Math.min(W, H) >= 700) inkBase = 640;
 buildTargets();
 buildMask();
 
 /* ---------- painting ---------- */
-function splat(x, y, vx, vy, color) {
-  const u = P.splat.u;
+let additive = true, additiveChecked = false;
+
+/* Lay down every dab that queued up since the last frame, and its copies. */
+function paint(seconds) {
+  if (!dabs.length) return;
+  const rate = Math.min(2, Math.max(0.25, seconds * 60));
   const aspect = canvas.width / canvas.height;
   const r = NIB * Math.min(1, aspect);
-  gl.useProgram(P.splat.p);
-  gl.uniform2f(u.uTexel, velocity.tx, velocity.ty);
-  gl.uniform1f(u.uAspect, aspect);
-  gl.uniform2f(u.uPoint, x, y);
-  gl.uniform1f(u.uRadius, r * r);
-  gl.uniform1i(u.uTarget, bindTex(0, velocity.read.tex));
-  gl.uniform3f(u.uColor, vx, vy, 0);
-  drawTo(velocity.write);
-  velocity.swap();
-  gl.uniform1i(u.uTarget, bindTex(0, ink.read.tex));
-  gl.uniform3f(u.uColor, color[0], color[1], color[2]);
-  drawTo(ink.write);
-  ink.swap();
+  const n = copies.length, share = SYMMETRY[symmetry].ink;
+
+  if (additive) {
+    const u = P.dab.u;
+    const reachY = r * 3, reachX = reachY / aspect;
+    gl.useProgram(P.dab.p);
+    gl.uniform1f(u.uAspect, aspect);
+    gl.uniform1f(u.uRadius, r * r);
+    gl.uniform1f(u.uStrength, STIR);
+    gl.uniform1f(u.uRate, rate);
+    gl.enable(gl.BLEND);
+    gl.enable(gl.SCISSOR_TEST);
+    for (let pass = 0; pass < 2; pass++) {
+      const t = pass === 0 ? velocity.read : ink.read;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo);
+      gl.viewport(0, 0, t.w, t.h);
+      if (pass === 0) { gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(u.uLerp, 1); }
+      else { gl.blendFunc(gl.ONE, gl.ONE); gl.uniform1f(u.uLerp, 0); }
+      for (let i = 0; i < dabs.length; i++) {
+        const s = dabs[i];
+        const px = (s.x - 0.5) * W, py = (s.y - 0.5) * H;
+        for (let k = 0; k < n; k++) {
+          const m = copies[k];
+          const x = 0.5 + (m[0] * px + m[1] * py) / W, y = 0.5 + (m[2] * px + m[3] * py) / H;
+          const x0 = Math.max(0, Math.floor((x - reachX) * t.w)), x1 = Math.min(t.w, Math.ceil((x + reachX) * t.w));
+          const y0 = Math.max(0, Math.floor((y - reachY) * t.h)), y1 = Math.min(t.h, Math.ceil((y + reachY) * t.h));
+          if (x1 <= x0 || y1 <= y0) continue;                       // this copy landed off the screen
+          gl.scissor(x0, y0, x1 - x0, y1 - y0);
+          gl.uniform2f(u.uPoint, x, y);
+          if (pass === 0) gl.uniform3f(u.uColor, m[0] * s.vx + m[1] * s.vy, m[2] * s.vx + m[3] * s.vy, 0);
+          else {
+            const c = inkColor(s.hue + k / n, (k ? s.amount * 0.88 : s.amount) * share);
+            gl.uniform3f(u.uColor, c[0], c[1], c[2]);
+          }
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+      }
+    }
+    gl.disable(gl.SCISSOR_TEST);
+    gl.disable(gl.BLEND);
+    if (!additiveChecked) {
+      additiveChecked = true;
+      if (gl.getError() !== gl.NO_ERROR) additive = false;        // this chip cannot blend onto a float picture: copy instead
+    }
+  } else {
+    const u = P.dabCopy.u;
+    gl.useProgram(P.dabCopy.p);
+    gl.uniform1f(u.uAspect, aspect);
+    gl.uniform1f(u.uRadius, r * r);
+    gl.uniform1f(u.uStrength, STIR);
+    gl.uniform1f(u.uRate, rate);
+    for (let i = 0; i < dabs.length; i++) {
+      const s = dabs[i];
+      const px = (s.x - 0.5) * W, py = (s.y - 0.5) * H;
+      for (let k = 0; k < n; k++) {
+        const m = copies[k];
+        const x = 0.5 + (m[0] * px + m[1] * py) / W, y = 0.5 + (m[2] * px + m[3] * py) / H;
+        if (x < -0.2 || x > 1.2 || y < -0.2 || y > 1.2) continue;   // this copy landed off the screen
+        const c = inkColor(s.hue + k / n, (k ? s.amount * 0.88 : s.amount) * share);
+        gl.uniform2f(u.uPoint, x, y);
+        gl.uniform1i(u.uTarget, bindTex(0, velocity.read.tex));
+        gl.uniform1f(u.uLerp, 1);
+        gl.uniform3f(u.uColor, m[0] * s.vx + m[1] * s.vy, m[2] * s.vx + m[3] * s.vy, 0);
+        drawTo(velocity.write);
+        velocity.swap();
+        gl.uniform1i(u.uTarget, bindTex(0, ink.read.tex));
+        gl.uniform1f(u.uLerp, 0);
+        gl.uniform3f(u.uColor, c[0], c[1], c[2]);
+        drawTo(ink.write);
+        ink.swap();
+      }
+    }
+  }
+  dabs.length = 0;
 }
 
-function stroke(x0, y0, x1, y1, phase, push, gain, steady) {
-  const dxPx = (x1 - x0) * W, dyPx = (y1 - y0) * H;
-  const dist = Math.hypot(dxPx, dyPx);
-  const shortSide = Math.min(W, H), longSide = Math.max(W, H);
-  const steps = Math.min(8, Math.max(1, Math.ceil(dist / (shortSide * 0.035))));
-  const amount = steady ? gain : gain * Math.min(1, dist / (shortSide * 0.02));
+/* Queue the dabs for one stretch of a stroke. vxPx and vyPx are the finger's velocity in screen pixels per second;
+   the fluid under each dab is dragged toward that speed. */
+function stroke(x0, y0, x1, y1, vxPx, vyPx, phase, gain, steady) {
+  const dist = Math.hypot((x1 - x0) * W, (y1 - y0) * H);
+  const shortSide = Math.min(W, H);
+  const most = copies.length >= 6 ? 4 : copies.length >= 4 ? 6 : 10;   // more copies, fewer dabs each: the work per frame stays level
+  const steps = Math.min(most, Math.max(1, Math.ceil(dist / (shortSide * 0.03))));
+  // The same ink for the same distance, however the path is cut into frames: a ribbon drawn at 120 frames a second,
+  // or by a slow finger, comes out as dense as one drawn at 60 or by a fast one.
+  const amount = (steady ? gain : gain * dist / (shortSide * 0.022)) / steps;
+  let vx = vxPx * velocity.w / W, vy = vyPx * velocity.h / H;      // screen pixels a second into fluid cells a second
+  const speed = Math.hypot(vx, vy);
+  if (speed > 900) { vx *= 900 / speed; vy *= 900 / speed; }
   for (let i = 1; i <= steps; i++) {
     const f = i / steps;
-    strokes.push({
-      x: x0 + (x1 - x0) * f, y: y0 + (y1 - y0) * f,
-      vx: dxPx / longSide * push / steps, vy: dyPx / longSide * push / steps,
-      color: inkColor(phase + f * dist / shortSide * 0.22, amount)
-    });
+    dabs.push({ x: x0 + (x1 - x0) * f, y: y0 + (y1 - y0) * f, vx, vy, hue: phase + f * dist / shortSide * 0.22, amount });
   }
   return dist / shortSide;
 }
 
 function puff(x, y, phase) {
-  // a tap on its own blooms outward
-  const reach = Math.min(W, H) * 0.03;
+  // A tap on its own spins up a little whirl. A push straight outward would be cancelled at once: a liquid has nowhere to go.
+  const reach = Math.min(W, H) * 0.035, turn = phase < 0.5 ? 1 : -1;
   for (let i = 0; i < 6; i++) {
     const a = i / 6 * Math.PI * 2 + phase * 6.283;
-    strokes.push({
+    dabs.push({
       x: x + Math.cos(a) * reach / W, y: y + Math.sin(a) * reach / H,
-      vx: Math.cos(a) * 240, vy: Math.sin(a) * 240,
-      color: inkColor(phase + i * 0.045, 0.2)
+      vx: -Math.sin(a) * 200 * turn, vy: Math.cos(a) * 200 * turn, hue: phase + i * 0.045, amount: 0.2
     });
   }
+}
+
+/* Turn what each finger did since the last frame into dabs. */
+function feed(seconds) {
+  pointers.forEach(p => {
+    const n = p.trail.length;
+    if (!n) { const keep = Math.pow(0.6, seconds * 60); p.vx *= keep; p.vy *= keep; return; }   // resting on the glass: its pull fades
+    const endX = p.trail[n - 2], endY = p.trail[n - 1];
+    // the finger's velocity over this frame, eased from frame to frame so the fluid follows the hand without jitter
+    const vx = (endX - p.x) * W / seconds, vy = (endY - p.y) * H / seconds;
+    if (p.fresh) { p.vx = vx; p.vy = vy; p.fresh = false; }
+    else { const ease = 1 - Math.pow(0.4, seconds * 60); p.vx += (vx - p.vx) * ease; p.vy += (vy - p.vy) * ease; }
+    let x = p.x, y = p.y;
+    for (let i = 0; i < n; i += 2) {
+      const moved = stroke(x, y, p.trail[i], p.trail[i + 1], p.vx, p.vy, p.phase, INK, false);
+      p.phase += moved * 0.22;
+      travelled += moved;
+      x = p.trail[i]; y = p.trail[i + 1];
+    }
+    p.x = endX; p.y = endY;
+    p.trail.length = 0;
+  });
 }
 
 const px = e => (e.clientX - boxLeft) / W;
 const py = e => 1 - (e.clientY - boxTop) / H;
 
+function note(p, x, y) {
+  const n = p.trail.length;
+  const fromX = n ? p.trail[n - 2] : p.x, fromY = n ? p.trail[n - 1] : p.y;
+  if (Math.hypot((x - fromX) * W, (y - fromY) * H) < 0.5) return;
+  p.trail.push(x, y);
+  lastTouch = lastMove = clock;
+}
+
 stage.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   begin();
   try { stage.setPointerCapture(e.pointerId); } catch (err) { /* synthetic or already released */ }
-  const p = { x: px(e), y: py(e), phase: Math.random() };
+  const p = { x: px(e), y: py(e), vx: 0, vy: 0, fresh: true, trail: [], phase: Math.random() };
   pointers.set(e.pointerId, p);
   lastTouch = clock;
   travelled += 0.12;
@@ -842,13 +1316,10 @@ stage.addEventListener('pointerdown', e => {
 stage.addEventListener('pointermove', e => {
   const p = pointers.get(e.pointerId);
   if (!p) return;
-  const x = px(e), y = py(e);
-  if (Math.hypot((x - p.x) * W, (y - p.y) * H) < 0.5) return;
-  const moved = stroke(p.x, p.y, x, y, p.phase, PUSH, INK);
-  p.phase += moved * 0.22;
-  p.x = x; p.y = y;
-  travelled += moved;
-  lastTouch = lastMove = clock;
+  // A phone reports several finger positions per frame. Using all of them keeps fast curves round.
+  const all = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+  if (all && all.length > 1) for (let i = 0; i < all.length; i++) note(p, px(all[i]), py(all[i]));
+  else note(p, px(e), py(e));
 });
 function lift(e) { pointers.delete(e.pointerId); lastTouch = clock; }
 stage.addEventListener('pointerup', lift);
@@ -864,133 +1335,293 @@ function drift(dt) {
   const t = driftT;
   const x = 0.5 + 0.37 * Math.sin(t * 0.43 + 1.3) * Math.cos(t * 0.17);
   const y = 0.5 + 0.33 * Math.sin(t * 0.31) + 0.07 * Math.sin(t * 0.83);
-  if (driftAt) driftPhase += stroke(driftAt[0], driftAt[1], x, y, driftPhase, PUSH * 1.6, 0.06, true) * 0.3;
+  if (driftAt) {
+    const vx = (x - driftAt[0]) * W / dt, vy = (y - driftAt[1]) * H / dt;
+    driftPhase += stroke(driftAt[0], driftAt[1], x, y, vx * 1.5, vy * 1.5, driftPhase, 3 * dt, true) * 0.3;
+  }
   driftAt = [x, y];
+}
+
+/* ---------- the pressure ---------- */
+function sweep(L, times) {
+  const u = P.smooth.u;
+  gl.useProgram(P.smooth.p);
+  gl.uniform2f(u.uTexel, L.tx, L.ty);
+  gl.uniform1i(u.uRhs, bindTex(1, L.rhs.tex));
+  for (let i = 0; i < times; i++) {
+    gl.uniform1i(u.uPressure, bindTex(0, L.p.read.tex));
+    drawTo(L.p.write);
+    L.p.swap();
+  }
+}
+
+/* One V-cycle. It starts from last frame's pressure, which is already most of the answer. */
+function pressureCycle() {
+  const last = levels.length - 1;
+  let u;
+  sweep(levels[0], PRE);
+  for (let k = 1; k <= last; k++) {                    // down: hand each coarser grid what the finer one has left over
+    const fine = levels[k - 1], L = levels[k];
+    u = P.restrict.u;
+    gl.useProgram(P.restrict.p);
+    gl.uniform2f(u.uFine, fine.tx, fine.ty);
+    gl.uniform1i(u.uPressure, bindTex(0, fine.p.read.tex));
+    gl.uniform1i(u.uRhs, bindTex(1, fine.rhs.tex));
+    drawTo(L.rhs);
+    u = P.seed.u;
+    gl.useProgram(P.seed.p);
+    gl.uniform1i(u.uRhs, bindTex(1, L.rhs.tex));
+    drawTo(L.p.write);
+    L.p.swap();
+    sweep(L, k === last ? BOTTOM : PRE - 1);
+  }
+  for (let k = last - 1; k >= 0; k--) {                // up: add each coarse answer to the finer grid, and tidy
+    const L = levels[k], coarse = levels[k + 1];
+    u = P.prolong.u;
+    gl.useProgram(P.prolong.p);
+    gl.uniform2f(u.uCoarseTexel, coarse.tx, coarse.ty);
+    gl.uniform1i(u.uPressure, bindTex(0, L.p.read.tex));
+    gl.uniform1i(u.uCoarse, bindTex(1, coarse.p.read.tex));
+    drawTo(L.p.write);
+    L.p.swap();
+    sweep(L, POST);
+  }
 }
 
 /* ---------- one step of the fluid ---------- */
 function step(dt) {
   let u;
-
-  u = P.curl.u;
-  gl.useProgram(P.curl.p);
-  gl.uniform2f(u.uTexel, velocity.tx, velocity.ty);
-  gl.uniform1i(u.uVelocity, bindTex(0, velocity.read.tex));
-  drawTo(curl);
-
-  u = P.vorticity.u;
-  gl.useProgram(P.vorticity.p);
-  gl.uniform2f(u.uTexel, velocity.tx, velocity.ty);
-  gl.uniform1i(u.uVelocity, bindTex(0, velocity.read.tex));
-  gl.uniform1i(u.uCurl, bindTex(1, curl.tex));
-  gl.uniform1f(u.uSwirl, SWIRL);
-  gl.uniform1f(u.uDt, dt);
-  drawTo(velocity.write);
-  velocity.swap();
+  const aspect = canvas.width / canvas.height;
 
   u = P.divergence.u;
   gl.useProgram(P.divergence.p);
   gl.uniform2f(u.uTexel, velocity.tx, velocity.ty);
   gl.uniform1i(u.uVelocity, bindTex(0, velocity.read.tex));
-  drawTo(divergence);
+  drawTo(levels[0].rhs);
 
-  u = P.scale.u;
-  gl.useProgram(P.scale.p);
+  u = P.carry.u;
+  gl.useProgram(P.carry.p);
   gl.uniform2f(u.uTexel, velocity.tx, velocity.ty);
-  gl.uniform1i(u.uSource, bindTex(0, pressure.read.tex));
-  gl.uniform1f(u.uValue, 0.8);
-  drawTo(pressure.write);
-  pressure.swap();
+  gl.uniform1i(u.uPressure, bindTex(1, levels[0].p.read.tex));
+  gl.uniform1i(u.uVelocity, 0);
+  gl.uniform1f(u.uDt, dt);
+  drawTo(levels[0].p.write);
+  levels[0].p.swap();
 
-  u = P.pressure.u;
-  gl.useProgram(P.pressure.p);
-  gl.uniform2f(u.uTexel, velocity.tx, velocity.ty);
-  gl.uniform1i(u.uDivergence, bindTex(1, divergence.tex));
-  for (let i = 0; i < SOLVE; i++) {
-    gl.uniform1i(u.uPressure, bindTex(0, pressure.read.tex));
-    drawTo(pressure.write);
-    pressure.swap();
-  }
+  pressureCycle();
+  // Frames coming about 30 a second (a power-saving mode halves them) make every step twice as long, so the
+  // pressure carried over from the last frame is further off. There is time to spare then: go round once more.
+  if (pace > 25) pressureCycle();
 
   u = P.project.u;
   gl.useProgram(P.project.p);
   gl.uniform2f(u.uTexel, velocity.tx, velocity.ty);
-  gl.uniform1i(u.uPressure, bindTex(0, pressure.read.tex));
+  gl.uniform1i(u.uPressure, bindTex(0, levels[0].p.read.tex));
   gl.uniform1i(u.uVelocity, bindTex(1, velocity.read.tex));
   drawTo(velocity.write);
   velocity.swap();
 
+  // projected: from here on the flow neither squeezes nor stretches what it carries
+
+  // The ink goes first, while the flow is clean.
+  const shortSide = Math.min(W, H);
   u = P.advect.u;
   gl.useProgram(P.advect.p);
-  gl.uniform2f(u.uTexel, velocity.tx, velocity.ty);
   gl.uniform2f(u.uVelTexel, velocity.tx, velocity.ty);
-  gl.uniform1f(u.uDt, dt);
-  gl.uniform1i(u.uMask, bindTex(2, mask));
-
-  // the fluid carries itself along
-  gl.uniform2f(u.uSrcTexel, velocity.tx, velocity.ty);
-  gl.uniform1i(u.uVelocity, bindTex(0, velocity.read.tex));
-  gl.uniform1i(u.uSource, 0);
-  gl.uniform1f(u.uFade, VEL_FADE);
-  gl.uniform1f(u.uHeldFade, VEL_FADE);
-  gl.uniform1f(u.uHold, 0);
-  gl.uniform1f(u.uCap, 1000);
-  gl.uniform1f(u.uMemo, 0);
-  drawTo(velocity.write);
-  velocity.swap();
-
-  // and carries the ink
   gl.uniform2f(u.uSrcTexel, ink.tx, ink.ty);
   gl.uniform1i(u.uVelocity, bindTex(0, velocity.read.tex));
   gl.uniform1i(u.uSource, bindTex(1, ink.read.tex));
-  gl.uniform1f(u.uFade, INK_FADE);
-  gl.uniform1f(u.uHeldFade, HELD_FADE);
+  gl.uniform1i(u.uMask, bindTex(2, mask));
+  gl.uniform1f(u.uDt, dt);
   gl.uniform1f(u.uHold, reveal);
-  gl.uniform1f(u.uCap, 8);
-  gl.uniform1f(u.uMemo, 1);
+  gl.uniform1f(u.uCap, INK_MOST);
   gl.uniform1f(u.uMemoFade, MEMO_FADE);
-  gl.uniform2f(u.uReach, 0.03 * Math.min(W, H) / W, 0.03 * Math.min(W, H) / H);
+  gl.uniform2f(u.uReach, 0.022 * shortSide / W, 0.022 * shortSide / H);
+  if (inkTrip) {
+    // forward and back with nothing but the carrying, then the corrected result with the fading and the words' memory
+    gl.uniform1f(u.uFade, 0);
+    gl.uniform1f(u.uHeldFade, 0);
+    gl.uniform1f(u.uMemo, 0);
+    drawTo(inkTrip[0]);
+    gl.uniform1i(u.uSource, bindTex(1, inkTrip[0].tex));
+    gl.uniform1f(u.uDt, -dt);
+    drawTo(inkTrip[1]);
+    u = P.settle.u;
+    gl.useProgram(P.settle.p);
+    gl.uniform2f(u.uVelTexel, velocity.tx, velocity.ty);
+    gl.uniform2f(u.uSrcTexel, ink.tx, ink.ty);
+    gl.uniform2f(u.uReach, 0.022 * shortSide / W, 0.022 * shortSide / H);
+    gl.uniform1i(u.uVelocity, 0);
+    gl.uniform1i(u.uSource, bindTex(1, ink.read.tex));
+    gl.uniform1i(u.uMask, 2);
+    gl.uniform1i(u.uForward, bindTex(3, inkTrip[0].tex));
+    gl.uniform1i(u.uBackward, bindTex(4, inkTrip[1].tex));
+    gl.uniform1f(u.uDt, dt);
+    gl.uniform1f(u.uFade, INK_FADE);
+    gl.uniform1f(u.uHeldFade, HELD_FADE);
+    gl.uniform1f(u.uHold, reveal);
+    gl.uniform1f(u.uCap, INK_MOST);
+    gl.uniform1f(u.uMemoFade, MEMO_FADE);
+  } else {
+    gl.uniform1f(u.uFade, INK_FADE);
+    gl.uniform1f(u.uHeldFade, HELD_FADE);
+    gl.uniform1f(u.uMemo, 1);
+  }
   drawTo(ink.write);
   ink.swap();
+
+  // Then the flow carries itself along: forward, back again, and corrected by half of what the round trip lost.
+  u = P.advect.u;
+  gl.useProgram(P.advect.p);
+  gl.uniform2f(u.uSrcTexel, velocity.tx, velocity.ty);
+  gl.uniform1i(u.uSource, 0);
+  gl.uniform1f(u.uDt, dt);
+  gl.uniform1f(u.uFade, 0);
+  gl.uniform1f(u.uHeldFade, 0);
+  gl.uniform1f(u.uHold, 0);
+  gl.uniform1f(u.uCap, 1000);
+  gl.uniform1f(u.uMemo, 0);
+  drawTo(forward);
+  gl.uniform1i(u.uSource, bindTex(1, forward.tex));
+  gl.uniform1f(u.uDt, -dt);
+  drawTo(backward);
+
+  u = P.correct.u;
+  gl.useProgram(P.correct.p);
+  gl.uniform2f(u.uVelTexel, velocity.tx, velocity.ty);
+  gl.uniform1i(u.uVelocity, bindTex(0, velocity.read.tex));
+  gl.uniform1i(u.uForward, bindTex(1, forward.tex));
+  gl.uniform1i(u.uMask, 2);
+  gl.uniform1i(u.uBackward, bindTex(3, backward.tex));
+  gl.uniform1f(u.uDt, dt);
+  gl.uniform1f(u.uFade, VEL_FADE);
+  gl.uniform1f(u.uSolid, SOLID * reveal);
+  gl.uniform1f(u.uTime, clock);
+  gl.uniform1f(u.uBreeze, calm ? 0 : BREEZE);
+  gl.uniform1f(u.uAspect, aspect);
+  drawTo(velocity.write);
+  velocity.swap();
+  // carried: the flow as the next frame will find it
+
+  // a small, soft copy of the ink: the light that spills off it
+  if (glowOn) {
+    u = P.shrink.u;
+    gl.useProgram(P.shrink.p);
+    gl.uniform2f(u.uTexel, ink.tx, ink.ty);
+    gl.uniform1i(u.uSource, bindTex(0, ink.read.tex));
+    drawTo(glowA);
+    u = P.blur.u;
+    gl.useProgram(P.blur.p);
+    for (let i = 0; i < 2; i++) {
+      const wide = i + 1;
+      gl.uniform1i(u.uSource, bindTex(0, glowA.tex));
+      gl.uniform2f(u.uStep, glowA.tx * wide, 0);
+      drawTo(glowB);
+      gl.uniform1i(u.uSource, bindTex(0, glowB.tex));
+      gl.uniform2f(u.uStep, 0, glowA.ty * wide);
+      drawTo(glowA);
+    }
+  }
 }
 
-function show() {
+function show(dt) {
+  // the colors glide toward the chosen scheme
+  const target = THEMES[palette], ease = Math.min(1, dt * 3.5);
+  for (let i = 0; i < TONE_KEYS.length; i++) {
+    const now = live[TONE_KEYS[i]], goal = target[TONE_KEYS[i]];
+    for (let j = 0; j < 3; j++) now[j] += (goal[j] - now[j]) * ease;
+  }
+  live.deep += (target.deep - live.deep) * ease;
   const u = P.show.u;
   gl.useProgram(P.show.p);
   gl.uniform2f(u.uTexel, ink.tx, ink.ty);
   gl.uniform1i(u.uInk, bindTex(0, ink.read.tex));
   gl.uniform1i(u.uMask, bindTex(1, mask));
+  gl.uniform1i(u.uGlow, bindTex(2, glowOn ? glowA.tex : ink.read.tex));
+  for (let i = 0; i < TONE_KEYS.length; i++) {
+    const key = TONE_KEYS[i];
+    gl.uniform3fv(u['u' + key.charAt(0).toUpperCase() + key.slice(1)], live[key]);
+  }
+  gl.uniform1f(u.uDeep, live.deep);
   gl.uniform1f(u.uTime, clock);
   gl.uniform1f(u.uReveal, reveal);
   gl.uniform1f(u.uAspect, canvas.width / canvas.height);
   gl.uniform1f(u.uSnow, calm ? 0 : 1);
+  gl.uniform1f(u.uTrip, calm ? TRIP * 0.4 : TRIP);
+  gl.uniform1f(u.uGlowGain, glowOn ? 0.42 : 0);
+  gl.uniform1f(u.uPulse, calm ? 0 : pulse);
+  gl.uniform1f(u.uBeat, calm ? 0 : (beatEase * 0.17) % 1);
   drawTo(null);
 }
 
 /* ---------- the loop ---------- */
-let last = 0, slowFrames = 0, lost = false;
+let last = 0, lost = false;
+let pace = 16.7, slow = 0, grace = 0, settled = false;
+let probing = PROBE ? 6 : 0, opening = PROBE, warmup = 5, cleared = 0, nextQuality = -1;
+const timings = [], onePixel = new Uint8Array(4);
+
+function setQuality(q) {
+  quality = q;
+  measure();
+  resizeInk();
+  buildInkTrip();
+}
+
+/* Time one frame's drawing on the graphics chip itself. Asking for a single pixel back cannot be answered until
+   everything drawn so far is finished, so the wait is the real cost of the frame, whatever the screen's refresh
+   or a power-saving mode does to the gaps between frames. It stalls the frame, so it is done on a handful only. */
+function probe(started) {
+  if (warmup > 0) { warmup--; return; }                // the very first frames carry one-off costs
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, onePixel);
+  timings.push(performance.now() - started);
+  if (--probing > 0) return;
+  timings.sort((a, b) => a - b);
+  const took = timings[timings.length >> 1];
+  timings.length = 0;
+  const lowest = QUALITY.length - 1;
+  let q = quality;
+  if (opening) {
+    // straight to the richest step this chip can draw with room to spare
+    while (q < lowest && took * QUALITY[q].load / QUALITY[quality].load > ROOM) q++;
+    opening = false;
+  } else if (took > ROOM * 1.3) q++;                   // frames are being missed, and the drawing is why
+  else if (++cleared >= 2) settled = true;             // frames are being missed but the chip has time to spare: the hold-up is elsewhere
+  if (q !== quality) nextQuality = q;                  // applied before the next frame is drawn: resizing now would blank this one
+  grace = 90;
+}
+
+/* Watch the real time between frames. If they keep arriving late, find out whether the drawing is to blame. */
+function govern(raw) {
+  pace += (raw - pace) * 0.08;
+  if (settled || probing) return;
+  if (grace > 0) { grace--; return; }
+  if (pace <= 19) { slow = 0; return; }                // 16.7 is a clean 60 a second; 19 means frames are being missed
+  if (++slow < 30) return;
+  slow = 0;
+  if (quality >= QUALITY.length - 1) { settled = true; return; }
+  if (PROBE) probing = 4;
+  else nextQuality = quality + 1;
+}
 
 function frame(now) {
   requestAnimationFrame(frame);
   if (lost) return;
-  let dt = (now - last) / 1000;
+  if (nextQuality >= 0) { setQuality(nextQuality); nextQuality = -1; }
+  const started = performance.now();
+  const raw = now - last;
   last = now;
-  if (!(dt > 0) || dt > 0.25) dt = 1 / 60;           // first frame, or back from a pause
-  // a phone that cannot keep up gets a lighter picture, once
-  slowFrames = dt > 0.045 ? slowFrames + 1 : 0;
-  if (slowFrames > 90 && dprCap > 1) {
-    dprCap = 1; DYE = 384; slowFrames = 0;
-    measure(); buildTargets(); buildMask();
-  }
-  dt = Math.min(dt, 1 / 30);
+  let real = raw / 1000;
+  if (!(real > 0) || real > 0.25) real = 1 / 60;     // first frame, or back from a pause
+  else govern(raw);
+  const dt = Math.min(real, 1 / 30);
   clock += dt;
+  pulse *= Math.exp(-dt * 5);
+  beatEase += (beat - beatEase) * Math.min(1, dt * 9);
 
   drift(dt);
-  for (let i = 0; i < strokes.length; i++) {
-    const s = strokes[i];
-    splat(s.x, s.y, s.vx, s.vy, s.color);
-  }
-  strokes.length = 0;
+  feed(real);
+  paint(real);
 
   // the words come up once a finger has really been moving
   const goal = Math.min(1, Math.max(0, (travelled - 0.6) / 1.8));
@@ -998,8 +1629,9 @@ function frame(now) {
   if (reveal > 0.95) document.body.classList.add('found');
 
   step(dt);
-  show();
+  show(dt);
   wind();
+  if (probing) probe(started);
 }
 
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
